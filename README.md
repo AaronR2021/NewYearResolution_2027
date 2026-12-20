@@ -127,16 +127,8 @@ Supabase project structure.
 
 Actual completion should be verified against the repository before relying on these components.
 
-The following are still pending:
+The hosted PostgreSQL schema, Row Level Security policies, client grants, storage buckets, views, analytics RPCs, Edge Functions, and Google owner authentication are in place. The owner has signed in, and the mobile app now includes Google sign-in, Sleep, Morning Workout, Career and Startup activities, Habits, and Gym. The public website now shows Home, My Journey, and published Monthly Reports from live public data. The following is still pending:
 
-Final backend architecture approval.
-Database schema and migrations.
-Authentication integration.
-RLS policies.
-Storage configuration.
-Analytics implementation.
-Mobile product features.
-Website product features.
 Reporting automation.
 
 6. Getting Started

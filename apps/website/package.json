@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync-assets": "node ./scripts/sync-assets.mjs",
+    "predev": "node ./scripts/sync-assets.mjs",
     "dev": "next dev",
+    "prebuild": "node ./scripts/sync-assets.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -13,6 +16,7 @@
     "@lifeos/shared-types": "*",
     "@lifeos/shared-utils": "*",
     "@lifeos/shared-validation": "*",
+    "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"

@@ -106,14 +106,16 @@ The owner can independently record:
 
 Bedtime.
 Wake-up time.
-Whether the phone was switched off at bedtime.
+
+Saving a bedtime check-in records the phone as switched off.
 
 Requirements:
 
 Bedtime and wake-up are separate check-ins.
 No mandatory timer or checkout workflow.
+Each check-in records the current time when the button is tapped.
+The Sleep screen does not show editable bedtime or wake-up fields.
 Calculate sleep duration automatically when both timestamps exist.
-Allow retrospective corrections.
 Associate the sleep record with the date on which sleep began.
 Show incomplete records when one timestamp is missing.
 
@@ -206,7 +208,7 @@ Attended.
 Did not attend.
 Not recorded.
 
-The owner can upload progress photos every 30 days.
+The owner can upload a progress photo only after 30 days have passed since the last successful upload. The first photo is allowed immediately.
 
 Photo metadata:
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280">
+<defs><radialGradient id="illustrations-empty-states-activities-g"><stop stop-color="#A78BFA" stop-opacity=".34"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient></defs>
+<circle cx="160" cy="126" r="120" fill="url(#illustrations-empty-states-activities-g)"/>
+<path d="M0 235 70 195 125 220 190 165 250 215 320 180V280H0Z" fill="#17243A"/>
+<g transform="translate(112 78)" fill="none" stroke="#A78BFA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4"/></g>
+</svg>

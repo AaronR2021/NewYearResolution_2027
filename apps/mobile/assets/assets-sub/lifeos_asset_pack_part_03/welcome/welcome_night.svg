@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35205D"/><stop offset="1" stop-color="#0B1220"/></linearGradient><radialGradient id="light"><stop stop-color="#C4B5FD" stop-opacity=".55"/><stop offset="1" stop-color="#C4B5FD" stop-opacity="0"/></radialGradient></defs>
+<rect width="1000" height="320" rx="28" fill="url(#sky)"/><circle cx="760" cy="120" r="230" fill="url(#light)"/><path d="M0 240 170 140 300 205 470 70 620 185 800 105 1000 230V320H0Z" fill="#18243A"/><path d="M0 260 190 195 340 240 510 150 700 255 850 190 1000 260V320H0Z" fill="#0A1220"/>
+<text x="58" y="115" fill="#C4B5FD" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700">GOOD NIGHT</text>
+</svg>

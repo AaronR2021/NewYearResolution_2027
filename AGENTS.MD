@@ -78,9 +78,9 @@ No automatic public publishing.
 5. Product Modules
 Sleep Tracking
 Bedtime and wake-up are independent timestamp check-ins.
-Bedtime check-in includes phone-off status.
+Each check-in records the current time when the button is tapped.
+Saving a bedtime check-in records the phone as switched off.
 Sleep duration is calculated automatically when both timestamps exist.
-Support retrospective corrections.
 Attribute a sleep record to the date on which the sleep period began.
 Missing timestamps must not be interpreted as zero sleep.
 Morning Workout
@@ -115,7 +115,7 @@ Not recorded.
 Absence of a record means not recorded, not failure.
 Gym Progress
 Record daily gym attendance.
-Upload progress photos every 30 days.
+Upload a progress photo only after 30 days have passed since the last successful upload.
 Store photo date, optional weight and notes.
 Display photos chronologically.
 Countdown is based on the last successful progress photo upload, not gym attendance.

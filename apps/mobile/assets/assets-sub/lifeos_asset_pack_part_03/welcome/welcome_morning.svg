@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35205D"/><stop offset="1" stop-color="#0B1220"/></linearGradient><radialGradient id="light"><stop stop-color="#F59E0B" stop-opacity=".55"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient></defs>
+<rect width="1000" height="320" rx="28" fill="url(#sky)"/><circle cx="760" cy="120" r="230" fill="url(#light)"/><path d="M0 230 170 115 300 190 470 65 620 175 800 95 1000 220V320H0Z" fill="#18243A"/><path d="M0 260 190 195 340 240 510 150 700 255 850 190 1000 260V320H0Z" fill="#0A1220"/>
+<text x="58" y="115" fill="#F59E0B" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700">GOOD MORNING</text>
+</svg>

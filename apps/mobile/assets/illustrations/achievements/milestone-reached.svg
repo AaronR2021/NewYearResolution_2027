@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+<defs><radialGradient id="illustrations-achievements-milestone-reached-g"><stop stop-color="#A78BFA" stop-opacity=".34"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient></defs>
+<circle cx="180" cy="170" r="150" fill="url(#illustrations-achievements-milestone-reached-g)"/><circle cx="180" cy="170" r="105" fill="#151B35" stroke="#A78BFA" stroke-width="8"/>
+<g transform="translate(132 120)" fill="none" stroke="#A78BFA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3 M5 4h14l-3 5 3 5H5"/></g>
+<text x="180" y="315" text-anchor="middle" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700">MILESTONE</text>
+</svg>

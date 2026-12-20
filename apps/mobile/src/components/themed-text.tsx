@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
-    color: '#C4B5FD',
+    color: '#A78BFA',
   },
   code: {
     fontFamily: Fonts.mono,

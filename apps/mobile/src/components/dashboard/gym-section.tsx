@@ -1,0 +1,227 @@
+import type { ProgressPhotoCountdown } from '@lifeos/shared-types';
+import { formatZonedDateTime, zonedLocalInputToIso } from '@lifeos/shared-utils';
+import * as ImagePicker from 'expo-image-picker';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, TextInput } from 'react-native';
+
+import { AppIcons } from '@/asset-registry';
+import { SectionCard } from '@/components/dashboard/section-card';
+import { StatusPills } from '@/components/dashboard/status-pills';
+import { ThemedText } from '@/components/themed-text';
+import { colors, radii, spacing } from '@/constants/tokens';
+import {
+  getGymAttendance,
+  getProgressPhotoCountdown,
+  gymStatus,
+  isProgressPhotoUploadLocked,
+  saveGymAttendance,
+  uploadProgressPhoto,
+  type GymAttendanceStatus,
+} from '@/lib/gym';
+
+const ATTENDANCE_OPTIONS: { value: GymAttendanceStatus; label: string }[] = [
+  { value: 'attended', label: 'Attended' },
+  { value: 'not_attended', label: 'Missed' },
+  { value: 'not_recorded', label: 'Clear' },
+];
+
+type GymSectionProps = {
+  userId: string;
+  timeZone: string;
+  activityDate: string;
+};
+
+export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) {
+  const [status, setStatus] = useState<GymAttendanceStatus>('not_recorded');
+  const [durationMinutes, setDurationMinutes] = useState('');
+  const [notes, setNotes] = useState('');
+  const [countdown, setCountdown] = useState<ProgressPhotoCountdown | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const uploadLocked = isProgressPhotoUploadLocked(countdown);
+
+  const load = useCallback(async () => {
+    const [row, nextCountdown] = await Promise.all([
+      getGymAttendance(userId, activityDate),
+      getProgressPhotoCountdown(),
+    ]);
+    setStatus(gymStatus(row));
+    setDurationMinutes(row?.duration_minutes ? String(row.duration_minutes) : '');
+    setNotes(row?.notes ?? '');
+    setCountdown(nextCountdown);
+  }, [activityDate, userId]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadGym = async () => {
+      try {
+        const [row, nextCountdown] = await Promise.all([
+          getGymAttendance(userId, activityDate),
+          getProgressPhotoCountdown(),
+        ]);
+        if (isMounted) {
+          setStatus(gymStatus(row));
+          setDurationMinutes(row?.duration_minutes ? String(row.duration_minutes) : '');
+          setNotes(row?.notes ?? '');
+          setCountdown(nextCountdown);
+        }
+      } catch (caught) {
+        if (isMounted) {
+          setError(caught instanceof Error ? caught.message : 'Could not load gym records.');
+        }
+      }
+    };
+
+    void loadGym();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activityDate, userId]);
+
+  const persist = async (nextStatus: GymAttendanceStatus) => {
+    setStatus(nextStatus);
+    setIsSaving(true);
+    setError(null);
+    try {
+      await saveGymAttendance({
+        userId,
+        attendanceDate: activityDate,
+        status: nextStatus,
+        durationMinutes: nextStatus === 'not_recorded' ? '' : durationMinutes,
+        notes: nextStatus === 'not_recorded' ? '' : notes,
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not save gym attendance.');
+      await load();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const onUploadPhoto = async () => {
+    if (uploadLocked) {
+      setError('A new progress photo can be uploaded only after 30 days have passed since the last upload.');
+      return;
+    }
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setError('Photo library permission is required to upload a progress photo.');
+      return;
+    }
+
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
+    });
+    if (picked.canceled || !picked.assets[0]) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError(null);
+    try {
+      await uploadProgressPhoto({
+        userId,
+        uri: picked.assets[0].uri,
+        mimeType: picked.assets[0].mimeType,
+        capturedAt: zonedLocalInputToIso(`${activityDate}T12:00`, timeZone),
+        weightKg: '',
+        notes: '',
+      });
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not upload the progress photo.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <SectionCard
+      title="Gym"
+      subtitle="Tap attendance to save. Photos stay locked for 30 days after the last upload."
+      icon={<AppIcons.ActivitiesGym size={22} color={colors.primaryLight} />}>
+      <StatusPills
+        options={ATTENDANCE_OPTIONS}
+        value={status}
+        disabled={isSaving}
+        onChange={(nextStatus) => void persist(nextStatus)}
+      />
+      <TextInput
+        value={durationMinutes}
+        onChangeText={setDurationMinutes}
+        onBlur={() => {
+          if (status !== 'not_recorded') {
+            void persist(status);
+          }
+        }}
+        keyboardType="number-pad"
+        placeholder="Optional minutes"
+        placeholderTextColor={colors.textMuted}
+        editable={status !== 'not_recorded'}
+        style={styles.input}
+      />
+      <TextInput
+        value={notes}
+        onChangeText={setNotes}
+        onBlur={() => {
+          if (status !== 'not_recorded') {
+            void persist(status);
+          }
+        }}
+        placeholder="Optional notes"
+        placeholderTextColor={colors.textMuted}
+        editable={status !== 'not_recorded'}
+        style={styles.input}
+      />
+      <ThemedText type="small" themeColor="textSecondary">
+        {countdown?.next_target_at
+          ? `Next photo ${formatZonedDateTime(countdown.next_target_at, timeZone)}`
+          : 'The first progress photo can be uploaded now.'}
+      </ThemedText>
+      <Pressable
+        onPress={() => void onUploadPhoto()}
+        disabled={isSaving || uploadLocked}
+        style={[styles.photoButton, (isSaving || uploadLocked) && styles.disabled]}>
+        <AppIcons.ProgressPhoto size={18} color={colors.primaryLight} />
+        <ThemedText type="smallBold">
+          {uploadLocked ? 'Photo locked for 30 days' : 'Upload progress photo'}
+        </ThemedText>
+      </Pressable>
+      {error ? (
+        <ThemedText type="small" themeColor="lavender">
+          {error}
+        </ThemedText>
+      ) : null}
+    </SectionCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: {
+    color: colors.text,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: 16,
+  },
+  photoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingVertical: spacing.sm,
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+});

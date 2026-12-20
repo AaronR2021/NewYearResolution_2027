@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#09070F",
+        "backgroundColor": "#080F1A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -25,10 +25,19 @@
     },
     "plugins": [
       "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Life OS uses your photos for gym progress uploads.",
+          "cameraPermission": "Life OS uses the camera for gym progress photos.",
+          "microphonePermission": false
+        }
+      ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#09070F",
+          "backgroundColor": "#080F1A",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

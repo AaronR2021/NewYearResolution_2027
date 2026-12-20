@@ -22,7 +22,13 @@
     "site_url": "http://localhost:3000",
     "additional_redirect_urls": ["http://localhost:3000"],
     "jwt_expiry": 3600,
-    "enable_signup": true
+    "enable_signup": true,
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/reject_unauthorized_signup"
+      }
+    }
   },
   "storage": {
     "enabled": true

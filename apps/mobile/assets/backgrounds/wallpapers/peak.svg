@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+<defs><linearGradient id="backgrounds-wallpapers-peak-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101B3D"/><stop offset=".58" stop-color="#4C438B"/><stop offset="1" stop-color="#080F1A"/></linearGradient><radialGradient id="backgrounds-wallpapers-peak-glow"><stop stop-color="#FBBF8A" stop-opacity=".45"/><stop offset="1" stop-color="#FBBF8A" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="url(#backgrounds-wallpapers-peak-sky)"/><circle cx="790" cy="560" r="390" fill="url(#backgrounds-wallpapers-peak-glow)"/>
+<path d="M0 900 180 680 350 760 540 350 720 650 900 500 1080 740V1920H0Z" fill="#17243A"/><path d="M0 1020 180 840 330 930 510 700 690 900 850 760 1080 920V1920H0Z" fill="#101B2D" opacity=".88"/>
+<path d="M0 1150 210 980 380 1080 590 900 780 1080 930 960 1080 1040V1920H0Z" fill="#080F1A" opacity=".94"/>
+</svg>

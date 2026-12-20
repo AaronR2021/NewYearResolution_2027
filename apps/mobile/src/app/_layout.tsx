@@ -1,10 +1,12 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import 'react-native-get-random-values';
+
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 import { Colors } from '@/constants/theme';
+import { AuthProvider, useAuth } from '@/providers/auth-provider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,12 +22,36 @@ const lifeOsNavigationTheme = {
   },
 };
 
-export default function TabLayout() {
+export default function RootLayout() {
   return (
     <ThemeProvider value={lifeOsNavigationTheme}>
-      <StatusBar style="light" />
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <AuthProvider>
+        <StatusBar style="light" />
+        <AnimatedSplashOverlay />
+        <RootNavigator />
+      </AuthProvider>
     </ThemeProvider>
+  );
+}
+
+function RootNavigator() {
+  const { session, profile, isLoading } = useAuth();
+  const isOwnerReady = Boolean(session && profile);
+
+  if (isLoading) {
+    return null;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={isOwnerReady}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!isOwnerReady}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Screen name="auth/callback" />
+      {__DEV__ ? <Stack.Screen name="design-system" /> : null}
+    </Stack>
   );
 }

@@ -1,5 +1,101 @@
 export type RecordStatus = 'completed' | 'not_completed' | 'not_recorded';
 
+export type SleepLog = {
+  id: string;
+  user_id: string;
+  sleep_date: string;
+  bedtime_at: string | null;
+  phone_off: boolean | null;
+  wake_at: string | null;
+};
+
+export type MorningWorkout = {
+  id: string;
+  user_id: string;
+  activity_date: string;
+  completed: boolean;
+  activity_description: string | null;
+};
+
+export type Workstream = 'career' | 'startup';
+
+export type ActivityPreset = {
+  id: string;
+  user_id: string;
+  workstream: Workstream;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+};
+
+export type Activity = {
+  id: string;
+  user_id: string;
+  preset_id: string | null;
+  workstream: Workstream;
+  preset_name_snapshot: string | null;
+  title: string;
+  description: string | null;
+  notes: string | null;
+  activity_date: string;
+  duration_minutes: number;
+  started_at: string | null;
+  ended_at: string | null;
+  overlap_confirmed: boolean;
+  is_milestone: boolean;
+};
+
+export type ActivityOverlap = {
+  id: string;
+  title: string;
+  workstream: Workstream;
+  started_at: string;
+  ended_at: string;
+};
+
+export type Habit = {
+  id: string;
+  user_id: string;
+  name: string;
+  is_active: boolean;
+};
+
+export type HabitLogStatus = 'completed' | 'not_completed';
+
+export type HabitLog = {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  activity_date: string;
+  status: HabitLogStatus;
+};
+
+export type GymAttendance = {
+  id: string;
+  user_id: string;
+  attendance_date: string;
+  attended: boolean;
+  duration_minutes: number | null;
+  notes: string | null;
+};
+
+export type ProgressPhoto = {
+  id: string;
+  user_id: string;
+  storage_path: string;
+  captured_at: string;
+  uploaded_at: string;
+  weight_kg: number | null;
+  notes: string | null;
+};
+
+export type ProgressPhotoCountdown = {
+  status: 'recorded' | 'not_recorded';
+  latest_uploaded_at: string | null;
+  next_target_at: string | null;
+  timezone: string;
+};
+
 export type LifeOsModuleId =
   | 'sleep'
   | 'morning-workout'

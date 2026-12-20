@@ -1,0 +1,34 @@
+{
+  "workstreams": {
+    "career": [
+      "Product Development",
+      "Learning",
+      "Client Calls",
+      "Research",
+      "Meetings"
+    ],
+    "startup": [
+      "Product Building",
+      "Customer Discovery",
+      "Marketing",
+      "Operations",
+      "Strategy"
+    ]
+  },
+  "statuses": [
+    "completed",
+    "not_completed",
+    "not_recorded"
+  ],
+  "time_fields": [
+    "duration_minutes",
+    "started_at",
+    "ended_at"
+  ],
+  "habit_names": [
+    "Klimless",
+    "No smoking",
+    "No social media scrolling",
+    "Gym"
+  ]
+}
