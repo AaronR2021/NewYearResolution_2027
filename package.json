@@ -1,0 +1,27 @@
+{
+  "name": "lifeos",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev:mobile": "npm run start --workspace=@lifeos/mobile",
+    "dev:website": "npm run dev --workspace=@lifeos/website",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck:mobile": "npm run typecheck --workspace=@lifeos/mobile",
+    "typecheck:website": "npm run typecheck --workspace=@lifeos/website",
+    "typecheck:packages": "npm run typecheck --workspace=@lifeos/shared-types --workspace=@lifeos/shared-utils --workspace=@lifeos/shared-validation",
+    "lint:mobile": "npm run lint --workspace=@lifeos/mobile",
+    "doctor:mobile": "npm run doctor --workspace=@lifeos/mobile",
+    "build:website": "npm run build --workspace=@lifeos/website"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}
