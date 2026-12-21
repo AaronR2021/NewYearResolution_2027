@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.lifeos.app",
       "adaptiveIcon": {
         "backgroundColor": "#080F1A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

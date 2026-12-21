@@ -10,6 +10,7 @@
   --lavender: #a78bfa;
   --foreground: #f8fafc;
   --muted: #a1a1aa;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 }
 
 @theme inline {
@@ -26,8 +27,148 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    linear-gradient(rgba(8, 15, 26, 0.72), rgba(8, 15, 26, 0.92)),
+    url("/assets/photography/atmosphere.jpg");
+  background-position: top center;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.page-enter {
+  animation: page-enter 420ms ease both;
+}
+
+.reveal[data-pending="true"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.reveal {
+  transition:
+    opacity 480ms ease,
+    transform 480ms ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.card-interactive {
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.card-interactive:hover,
+.card-interactive:focus-within {
+  border-color: color-mix(in srgb, var(--accent-soft) 55%, var(--border));
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.meter-fill {
+  transform-origin: left center;
+  animation: meter-fill 700ms ease both;
+}
+
+.chart-bar {
+  transform-origin: bottom center;
+  animation: chart-rise 640ms ease both;
+}
+
+.chart-ring {
+  transform-origin: center;
+  animation: chart-ring 700ms ease both;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface-selected) 50%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease infinite;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes meter-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes chart-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chart-ring {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset);
+  }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter,
+  .reveal,
+  .reveal[data-pending="true"],
+  .reveal.is-visible,
+  .card-interactive,
+  .card-interactive:hover,
+  .card-interactive:focus-within,
+  .meter-fill,
+  .chart-bar,
+  .chart-ring,
+  .skeleton {
+    animation: none;
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
 }

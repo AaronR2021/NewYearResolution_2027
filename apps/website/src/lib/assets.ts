@@ -38,6 +38,11 @@ export const assets = {
     report: "/assets/icons/progress/report.svg",
     focus: "/assets/icons/progress/focus.svg",
   },
+  photography: {
+    hero: "/assets/photography/hero-night.jpg",
+    journey: "/assets/photography/journey-ridge.jpg",
+    atmosphere: "/assets/photography/atmosphere.jpg",
+  },
   illustrations: {
     body: "/assets/illustrations/dimensions/body.svg",
     work: "/assets/illustrations/dimensions/work.svg",

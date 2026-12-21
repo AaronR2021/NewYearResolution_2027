@@ -40,3 +40,8 @@
 - Tightened the daily dashboard with previous/next date controls, recent sleep nights, same-page activity edits, overlap confirmation, and preset management.
 - Applied the same Life OS production assets and colour tokens to the public website. Home, My Journey, and Monthly Reports now use the shared logo, icons, illustrations, and empty states.
 - Changed the public Gym progress gallery to a horizontal strip so visitors scroll photos on the x-axis.
+- Prepared the Android app for a local APK with package `com.lifeos.app`. Phone Google sign-in still needs `lifeos://auth/callback` in the hosted Supabase redirect allow list; otherwise Auth falls back to `http://localhost:3000`.
+- Started the public website visual pass with page transitions, scroll reveals, skeleton loading, sticky navigation, and progress meters drawn from live period summaries. Reduced motion disables the animation.
+- Removed the Home life-dimension cards and current focus. Published monthly reports stay hidden, including the navigation link, until at least one report is published.
+- Replaced text-heavy progress summaries with rings, work-split bars, sleep and work charts, and habit heatmaps. Charts use recorded Supabase values. Missing sleep stays blank and is not drawn as zero.
+- Added original night photography for the Home hero, Journey banner, and page atmosphere. The images are decorative and do not represent recorded progress.

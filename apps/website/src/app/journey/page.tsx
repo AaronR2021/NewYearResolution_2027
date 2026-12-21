@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { AssetIcon, SectionHeading } from "@/components/asset";
+import { AssetIcon } from "@/components/asset";
 import {
   DailyView,
   MonthlyView,
@@ -68,13 +69,22 @@ export default async function JourneyPage({
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
-      <section className="rounded-[20px] border border-border bg-surface p-8">
-        <SectionHeading
-          as="h1"
-          icon={assets.icons.calendar}
-          title="My Journey"
-          copy="Move from year to month to week to day. Missing records stay visible as not recorded."
+      <section className="relative min-h-[240px] overflow-hidden rounded-[20px] border border-border">
+        <Image
+          src={assets.photography.journey}
+          alt="Mountain ridge at twilight"
+          fill
+          priority
+          className="object-cover"
+          sizes="(min-width: 1024px) 1024px, 100vw"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-background/15" />
+        <div className="relative flex min-h-[240px] items-end p-8">
+          <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
+            <AssetIcon src={assets.icons.calendar} size={22} className="text-lavender" />
+            My Journey
+          </h1>
+        </div>
       </section>
 
       <section className="flex flex-wrap gap-2">
@@ -204,15 +214,6 @@ async function MonthlySection({ year, month }: { year: number; month: number }) 
         nextHref={`/journey?view=monthly&year=${nextMonth.year}&month=${nextMonth.month}`}
         label={monthLabel(year, month)}
       />
-      <p className="text-sm text-muted">
-        Open a week from this month:{" "}
-        <Link
-          href={`/journey?view=weekly&week=${mondayOf(start)}`}
-          className="text-lavender hover:text-foreground"
-        >
-          first week
-        </Link>
-      </p>
       <MonthlyView year={year} month={month} summary={summary} days={days} />
     </>
   );

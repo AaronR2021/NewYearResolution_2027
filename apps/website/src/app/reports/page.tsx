@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { AssetIcon, EmptyState, SectionHeading } from "@/components/asset";
+import { AssetIcon } from "@/components/asset";
 import { Card, ErrorCard } from "@/components/ui";
 import { assets } from "@/lib/assets";
 import { listPublishedReports } from "@/lib/data";
@@ -20,26 +21,26 @@ export default async function ReportsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
-      <section className="rounded-[20px] border border-border bg-surface p-8">
-        <SectionHeading
-          as="h1"
-          icon={assets.icons.reports}
-          title="Monthly Reports"
-          copy="Only published monthly reports are publicly accessible. Unpublished reports stay private."
+      <section className="relative min-h-[220px] overflow-hidden rounded-[20px] border border-border">
+        <Image
+          src={assets.photography.atmosphere}
+          alt=""
+          fill
+          className="object-cover"
+          sizes="(min-width: 1024px) 1024px, 100vw"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
+        <div className="relative flex min-h-[220px] items-end p-8">
+          <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
+            <AssetIcon src={assets.icons.reports} size={22} className="text-lavender" />
+            Monthly Reports
+          </h1>
+        </div>
       </section>
 
       {errorMessage ? <ErrorCard message={errorMessage} /> : null}
 
-      {reports.length === 0 && !errorMessage ? (
-        <Card>
-          <EmptyState
-            src={assets.illustrations.emptyReports}
-            title="Published reports"
-            copy="Not recorded"
-          />
-        </Card>
-      ) : (
+      {reports.length > 0 ? (
         <section className="flex flex-col gap-4">
           {reports.map((report) => (
             <Card key={report.report_month}>
@@ -65,7 +66,7 @@ export default async function ReportsPage() {
             </Card>
           ))}
         </section>
-      )}
+      ) : null}
     </main>
   );
 }

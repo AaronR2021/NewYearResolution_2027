@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AssetIcon, EmptyState } from "@/components/asset";
+import { AssetIcon } from "@/components/asset";
+import { BarChart, StackedBarChart, StatusHeatmap, type ChartPoint, type StackedPoint } from "@/components/charts";
 import { PeriodStats } from "@/components/period-stats";
 import { Card, CardTitle } from "@/components/ui";
 import { assets, habitIcon, statusIcon } from "@/lib/assets";
@@ -23,7 +24,6 @@ import {
 import {
   formatHoursFromMinutes,
   formatMinutes,
-  formatNotRecorded,
   formatStatus,
   formatTimestamp,
 } from "@/lib/format";
@@ -37,6 +37,36 @@ function DayLink({ date, children }: { date: string; children: ReactNode }) {
   );
 }
 
+function sleepPoint(day: DailySummary): ChartPoint {
+  const complete = Boolean(day.sleep.complete && day.sleep.duration_minutes != null);
+  return {
+    key: day.date,
+    label: day.date.slice(8),
+    value: complete ? (day.sleep.duration_minutes ?? null) : null,
+    href: `/journey?view=daily&date=${day.date}`,
+    detail: complete ? formatMinutes(day.sleep.duration_minutes) : "Not recorded",
+  };
+}
+
+function workPoint(day: DailySummary): StackedPoint {
+  return {
+    key: day.date,
+    label: day.date.slice(8),
+    career: day.career_minutes,
+    startup: day.startup_minutes,
+    href: `/journey?view=daily&date=${day.date}`,
+  };
+}
+
+function StatusChip({ status }: { status: string }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-selected px-3 py-1 text-sm">
+      <AssetIcon src={statusIcon(status)} size={16} />
+      {formatStatus(status)}
+    </span>
+  );
+}
+
 export function DailyView({
   summary,
   photo,
@@ -46,81 +76,68 @@ export function DailyView({
 }) {
   const career = summary.activities.filter((activity) => activity.workstream === "career");
   const startup = summary.activities.filter((activity) => activity.workstream === "startup");
+  const sleepComplete = Boolean(summary.sleep.complete);
 
   return (
     <div className="flex flex-col gap-4">
       <section className="grid gap-4 sm:grid-cols-2">
         <Card>
           <CardTitle icon={assets.icons.sleep}>Sleep</CardTitle>
-          <dl className="mt-4 grid gap-3 text-sm">
-            <div>
-              <dt className="text-muted">Bedtime</dt>
-              <dd>{formatTimestamp(summary.sleep.bedtime_at, summary.timezone)}</dd>
+          <p className="mt-4 text-3xl font-semibold tracking-tight">
+            {sleepComplete ? formatMinutes(summary.sleep.duration_minutes) : "Not recorded"}
+          </p>
+          {summary.sleep.status === "recorded" ? (
+            <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
+              <span>{formatTimestamp(summary.sleep.bedtime_at, summary.timezone)}</span>
+              <span className="h-1.5 flex-1 rounded-full bg-accent" />
+              <span>{formatTimestamp(summary.sleep.wake_at, summary.timezone)}</span>
             </div>
-            <div>
-              <dt className="text-muted">Phone off</dt>
-              <dd>
-                {summary.sleep.status === "not_recorded"
-                  ? "Not recorded"
-                  : summary.sleep.phone_off
-                    ? "Yes"
-                    : "No"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Wake-up</dt>
-              <dd>{formatTimestamp(summary.sleep.wake_at, summary.timezone)}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Duration</dt>
-              <dd>
-                {summary.sleep.complete
-                  ? formatMinutes(summary.sleep.duration_minutes)
-                  : "Not recorded"}
-              </dd>
-            </div>
-          </dl>
+          ) : null}
         </Card>
 
         <Card>
           <CardTitle icon={assets.icons.morningWorkout}>Morning workout</CardTitle>
-          <p className="mt-3 flex items-center gap-2 text-sm">
-            <AssetIcon src={statusIcon(summary.morning_workout.status)} size={16} />
-            {formatStatus(summary.morning_workout.status)}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            {formatNotRecorded(summary.morning_workout.activity_description)}
-          </p>
+          <div className="mt-4">
+            <StatusChip status={summary.morning_workout.status} />
+          </div>
+          {summary.morning_workout.activity_description?.trim() ? (
+            <p className="mt-3 text-sm text-muted">{summary.morning_workout.activity_description}</p>
+          ) : null}
         </Card>
 
         <Card>
           <CardTitle icon={assets.icons.gym}>Gym</CardTitle>
-          <p className="mt-3 flex items-center gap-2 text-sm">
-            <AssetIcon src={statusIcon(summary.gym.status)} size={16} />
-            {formatStatus(summary.gym.status)}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            Duration:{" "}
-            {summary.gym.duration_minutes
-              ? formatMinutes(summary.gym.duration_minutes)
-              : "Not recorded"}
-          </p>
-          <p className="mt-2 text-sm text-muted">{formatNotRecorded(summary.gym.notes)}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <StatusChip status={summary.gym.status} />
+            {summary.gym.duration_minutes ? (
+              <span className="text-sm text-lavender">{formatMinutes(summary.gym.duration_minutes)}</span>
+            ) : null}
+          </div>
+          {summary.gym.notes?.trim() ? (
+            <p className="mt-3 text-sm text-muted">{summary.gym.notes}</p>
+          ) : null}
         </Card>
 
         <Card>
           <CardTitle icon={assets.icons.habit}>Habits</CardTitle>
-          <ul className="mt-4 flex flex-col gap-2 text-sm">
+          <ul className="mt-4 flex flex-col gap-3 text-sm">
             {summary.habits.map((habit) => (
               <li key={habit.habit_id} className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-2">
                   <AssetIcon src={habitIcon(habit.name)} size={16} />
                   {habit.name}
                 </span>
-                <span className="flex items-center gap-2 text-muted">
-                  <AssetIcon src={statusIcon(habit.status)} size={16} />
-                  {formatStatus(habit.status)}
-                </span>
+                <span
+                  className={`h-3 w-8 rounded-full ${
+                    habit.status === "completed"
+                      ? "bg-accent"
+                      : habit.status === "not_completed"
+                        ? "bg-surface-selected"
+                        : "border border-dashed border-border"
+                  }`}
+                  title={formatStatus(habit.status)}
+                  aria-label={`${habit.name}: ${formatStatus(habit.status)}`}
+                />
               </li>
             ))}
           </ul>
@@ -140,22 +157,24 @@ export function DailyView({
           </div>
           <div className="p-6">
             <CardTitle icon={assets.icons.progressPhoto}>Progress photo</CardTitle>
-            <p className="mt-2 text-sm text-muted">
-              Weight: {photo.weight_kg ? `${photo.weight_kg} kg` : "Not recorded"}
-            </p>
-            <p className="mt-2 text-sm text-muted">{formatNotRecorded(photo.notes)}</p>
+            {photo.weight_kg ? (
+              <p className="mt-2 text-sm text-muted">{photo.weight_kg} kg</p>
+            ) : null}
+            {photo.notes?.trim() ? (
+              <p className="mt-2 text-sm text-muted">{photo.notes}</p>
+            ) : null}
           </div>
         </Card>
       ) : null}
 
       <ActivityList
-        title="Career activities"
+        title="Career"
         icon={assets.icons.career}
         activities={career}
         timezone={summary.timezone}
       />
       <ActivityList
-        title="Startup activities"
+        title="Startup"
         icon={assets.icons.activitiesStartup}
         activities={startup}
         timezone={summary.timezone}
@@ -175,58 +194,61 @@ function ActivityList({
   activities: DailySummary["activities"];
   timezone: string;
 }) {
+  if (activities.length === 0) {
+    return null;
+  }
+
   return (
     <Card>
       <CardTitle icon={icon}>{title}</CardTitle>
-      {activities.length === 0 ? (
-        <EmptyState
-          src={assets.illustrations.emptyActivities}
-          title="Not recorded"
-          copy="No activities are recorded for this date."
-        />
-      ) : (
-        <ul className="mt-4 flex flex-col gap-4">
-          {activities.map((activity) => (
-            <li key={activity.id} className="rounded-2xl border border-border p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-medium">{activity.title}</h3>
-                <span className="text-sm text-lavender">
-                  {formatMinutes(activity.duration_minutes)}
-                </span>
-              </div>
+      <ul className="mt-4 flex flex-col gap-4">
+        {activities.map((activity) => (
+          <li key={activity.id} className="rounded-2xl border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-medium">{activity.title}</h3>
+              <span className="text-sm text-lavender">
+                {formatMinutes(activity.duration_minutes)}
+              </span>
+            </div>
+            {activity.description?.trim() ? (
+              <p className="mt-2 text-sm text-muted">{activity.description}</p>
+            ) : null}
+            {activity.started_at || activity.ended_at ? (
               <p className="mt-2 text-sm text-muted">
-                {formatNotRecorded(activity.description)}
+                {formatTimestamp(activity.started_at, timezone)} –{" "}
+                {formatTimestamp(activity.ended_at, timezone)}
               </p>
-              {activity.started_at || activity.ended_at ? (
-                <p className="mt-2 text-sm text-muted">
-                  {formatTimestamp(activity.started_at, timezone)} –{" "}
-                  {formatTimestamp(activity.ended_at, timezone)}
-                </p>
-              ) : null}
-              {activity.notes ? (
-                <p className="mt-2 text-sm text-muted">{activity.notes}</p>
-              ) : null}
-              {activity.is_milestone ? (
-                <p className="mt-2 flex items-center gap-2 text-sm text-lavender">
-                  <AssetIcon src={assets.icons.milestone} size={16} />
-                  Milestone
-                </p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
+            ) : null}
+            {activity.notes ? (
+              <p className="mt-2 text-sm text-muted">{activity.notes}</p>
+            ) : null}
+            {activity.is_milestone ? (
+              <p className="mt-2 flex items-center gap-2 text-sm text-lavender">
+                <AssetIcon src={assets.icons.milestone} size={16} />
+                Milestone
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }
 
 export function WeeklyView({ summary }: { summary: WeeklySummary }) {
+  const habitNames = summary.days[0]?.habits ?? [];
+
   return (
     <div className="flex flex-col gap-4">
       <PeriodStats summary={summary} />
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BarChart title="Sleep" points={summary.days.map(sleepPoint)} formatValue={formatMinutes} />
+        <StackedBarChart title="Work hours" points={summary.days.map(workPoint)} />
+      </div>
+
       <Card>
-        <CardTitle icon={assets.icons.calendar}>Seven-day activity grid</CardTitle>
+        <CardTitle icon={assets.icons.calendar}>This week</CardTitle>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {summary.days.map((day) => (
             <Link
@@ -234,74 +256,55 @@ export function WeeklyView({ summary }: { summary: WeeklySummary }) {
               href={`/journey?view=daily&date=${day.date}`}
               className="rounded-2xl border border-border bg-surface-selected p-4 hover:border-accent-soft"
             >
-              <p className="text-sm text-lavender">{formatLocalDate(day.date)}</p>
-              <p className="mt-2 text-sm text-muted">
-                Sleep: {day.sleep.complete ? formatMinutes(day.sleep.duration_minutes) : "Not recorded"}
+              <p className="text-sm text-lavender">{day.date.slice(8)}</p>
+              <p className="mt-3 text-lg font-medium">
+                {day.sleep.complete ? formatMinutes(day.sleep.duration_minutes) : "—"}
               </p>
-              <p className="mt-1 text-sm text-muted">Gym: {formatStatus(day.gym.status)}</p>
-              <p className="mt-1 text-sm text-muted">
-                Work: {formatHoursFromMinutes(day.combined_minutes)}
-              </p>
+              <div className="mt-3 flex gap-1">
+                <span
+                  className={`h-2 flex-1 rounded-full ${
+                    day.gym.status === "attended"
+                      ? "bg-accent"
+                      : day.gym.status === "not_attended"
+                        ? "bg-border"
+                        : "border border-dashed border-border"
+                  }`}
+                  title={`Gym: ${formatStatus(day.gym.status)}`}
+                />
+                <span
+                  className="h-2 flex-1 rounded-full bg-accent-soft"
+                  style={{ opacity: Math.min(1, day.combined_minutes / 240) || 0.15 }}
+                  title={`Work: ${formatHoursFromMinutes(day.combined_minutes)}`}
+                />
+              </div>
             </Link>
           ))}
         </div>
       </Card>
 
-      <TrendTable
-        title="Sleep trends"
-        rows={summary.days.map((day) => ({
-          date: day.date,
-          value: day.sleep.complete ? formatMinutes(day.sleep.duration_minutes) : "Not recorded",
-        }))}
+      <StatusHeatmap
+        title="Habits"
+        rows={[
+          {
+            name: "Gym attendance",
+            cells: summary.days.map((day) => ({
+              key: day.date,
+              label: formatStatus(day.gym.status),
+              status: day.gym.status,
+              href: `/journey?view=daily&date=${day.date}`,
+            })),
+          },
+          ...habitNames.map((habit, index) => ({
+            name: habit.name,
+            cells: summary.days.map((day) => ({
+              key: day.date,
+              label: formatStatus(day.habits[index]?.status),
+              status: day.habits[index]?.status ?? "not_recorded",
+              href: `/journey?view=daily&date=${day.date}`,
+            })),
+          })),
+        ]}
       />
-      <TrendTable
-        title="Work-hour trends"
-        rows={summary.days.map((day) => ({
-          date: day.date,
-          value: formatHoursFromMinutes(day.combined_minutes),
-        }))}
-      />
-      <TrendTable
-        title="Gym attendance"
-        rows={summary.days.map((day) => ({
-          date: day.date,
-          value: formatStatus(day.gym.status),
-        }))}
-      />
-      <Card>
-        <CardTitle icon={assets.icons.progressHabit}>Habit consistency</CardTitle>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-muted">
-              <tr>
-                <th className="pb-3 font-medium">Habit</th>
-                {summary.days.map((day) => (
-                  <th key={day.date} className="pb-3 font-medium">
-                    <DayLink date={day.date}>{day.date.slice(8)}</DayLink>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(summary.days[0]?.habits ?? []).map((habit, index) => (
-                <tr key={habit.habit_id} className="border-t border-border">
-                  <td className="py-3">
-                    <span className="flex items-center gap-2">
-                      <AssetIcon src={habitIcon(habit.name)} size={16} />
-                      {habit.name}
-                    </span>
-                  </td>
-                  {summary.days.map((day) => (
-                    <td key={day.date} className="py-3 text-muted">
-                      {formatStatus(day.habits[index]?.status)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
     </div>
   );
 }
@@ -325,11 +328,13 @@ export function MonthlyView({
     <div className="flex flex-col gap-4">
       <PeriodStats summary={summary} />
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BarChart title="Sleep" points={days.map(sleepPoint)} formatValue={formatMinutes} />
+        <StackedBarChart title="Work hours" points={days.map(workPoint)} />
+      </div>
+
       <Card>
-        <CardTitle icon={assets.icons.calendar}>Monthly calendar</CardTitle>
-        <p className="mt-2 text-sm text-muted">
-          Empty days have no records. They are not treated as low-activity days.
-        </p>
+        <CardTitle icon={assets.icons.calendar}>{monthLabel(year, month)}</CardTitle>
         <div className="mt-4 grid grid-cols-7 gap-2 text-center text-xs text-muted">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (
             <div key={label}>{label}</div>
@@ -347,10 +352,13 @@ export function MonthlyView({
               <Link
                 key={date}
                 href={`/journey?view=daily&date=${date}`}
+                title={
+                  day && recorded
+                    ? `${formatLocalDate(date)} · ${formatHoursFromMinutes(day.combined_minutes)}`
+                    : `${formatLocalDate(date)} · Not recorded`
+                }
                 className={`rounded-xl border px-2 py-3 ${
-                  recorded
-                    ? "border-accent-soft text-foreground"
-                    : "border-border text-muted"
+                  recorded ? "border-accent-soft text-foreground" : "border-border text-muted"
                 }`}
                 style={
                   recorded
@@ -365,35 +373,9 @@ export function MonthlyView({
         </div>
       </Card>
 
-      <TrendTable
-        title="Bedtime and wake-up trends"
-        rows={days.map((day) => ({
-          date: day.date,
-          value:
-            day.sleep.status === "not_recorded"
-              ? "Not recorded"
-              : `${formatTimestamp(day.sleep.bedtime_at, day.timezone)} → ${formatTimestamp(day.sleep.wake_at, day.timezone)}`,
-        }))}
-      />
-      <TrendTable
-        title="Monthly activity trends"
-        rows={days.map((day) => ({
-          date: day.date,
-          value: hasDailyRecord(day)
-            ? `${formatHoursFromMinutes(day.career_minutes)} career · ${formatHoursFromMinutes(day.startup_minutes)} startup`
-            : "Not recorded",
-        }))}
-      />
-
-      <Card>
-        <CardTitle icon={assets.icons.milestone}>Milestones</CardTitle>
-        {summary.milestones.length === 0 ? (
-          <EmptyState
-            src={assets.illustrations.emptyMilestones}
-            title="Not recorded"
-            copy="Milestones recorded this month will appear here."
-          />
-        ) : (
+      {summary.milestones.length > 0 ? (
+        <Card>
+          <CardTitle icon={assets.icons.milestone}>Milestones</CardTitle>
           <ul className="mt-4 flex flex-col gap-3">
             {summary.milestones.map((milestone) => (
               <li key={milestone.id} className="flex flex-wrap justify-between gap-2 text-sm">
@@ -404,8 +386,8 @@ export function MonthlyView({
               </li>
             ))}
           </ul>
-        )}
-      </Card>
+        </Card>
+      ) : null}
     </div>
   );
 }
@@ -430,44 +412,57 @@ export function YearlyView({
     <div className="flex flex-col gap-4">
       <PeriodStats summary={summary} />
 
-      <Card>
-        <CardTitle icon={assets.icons.analytics}>Year at a glance</CardTitle>
-        <p className="mt-2 text-sm text-muted">
-          {summary.sleep_nights} complete sleep {summary.sleep_nights === 1 ? "night" : "nights"} and{" "}
-          {summary.gym_attended_days} gym {summary.gym_attended_days === 1 ? "day" : "days"} recorded in{" "}
-          {year}.
-        </p>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BarChart
+          title="Average sleep"
+          points={summary.months.map((month, index) => ({
+            key: month.start_date,
+            label: monthLabel(year, index + 1).slice(0, 3),
+            value: month.sleep_status === "not_recorded" ? null : month.sleep_average_minutes,
+            href: `/journey?view=monthly&year=${year}&month=${index + 1}`,
+            detail:
+              month.sleep_status === "not_recorded"
+                ? "Not recorded"
+                : formatMinutes(month.sleep_average_minutes),
+          }))}
+          formatValue={formatMinutes}
+        />
+        <StackedBarChart
+          title="Work hours"
+          points={summary.months.map((month, index) => ({
+            key: month.start_date,
+            label: monthLabel(year, index + 1).slice(0, 3),
+            career: month.career_minutes,
+            startup: month.startup_minutes,
+            href: `/journey?view=monthly&year=${year}&month=${index + 1}`,
+          }))}
+        />
+      </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <BarChart
+        title="Gym days"
+        points={summary.months.map((month, index) => ({
+          key: month.start_date,
+          label: monthLabel(year, index + 1).slice(0, 3),
+          value: month.gym_attended_days,
+          href: `/journey?view=monthly&year=${year}&month=${index + 1}`,
+          detail: `${month.gym_attended_days} days`,
+        }))}
+        formatValue={(value) => `${value} days`}
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {summary.months.map((monthSummary, index) => {
           const month = index + 1;
           return (
             <Link
               key={monthSummary.start_date}
               href={`/journey?view=monthly&year=${year}&month=${month}`}
-              className="rounded-[20px] border border-border bg-surface p-6 hover:border-accent-soft"
+              className="rounded-[20px] border border-border bg-surface p-4 hover:border-accent-soft"
             >
-              <h3 className="text-lg font-medium">{monthLabel(year, month)}</h3>
-              <p className="mt-3 text-sm text-muted">
-                Gym: {monthSummary.gym_attended_days} days
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                Sleep:{" "}
-                {monthSummary.sleep_status === "not_recorded"
-                  ? "Not recorded"
-                  : formatMinutes(monthSummary.sleep_average_minutes)}
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                Career: {formatHoursFromMinutes(monthSummary.career_minutes)} · Startup:{" "}
-                {formatHoursFromMinutes(monthSummary.startup_minutes)}
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                Habits:{" "}
-                {monthSummary.habit_status === "not_recorded"
-                  ? "Not recorded"
-                  : `${Math.round((monthSummary.habit_consistency ?? 0) * 100)}%`}
-              </p>
+              <h3 className="font-medium">{monthLabel(year, month).split(" ")[0]}</h3>
+              <p className="mt-2 text-2xl font-semibold">{monthSummary.gym_attended_days}</p>
+              <p className="text-xs text-muted">Gym days</p>
             </Link>
           );
         })}
@@ -475,29 +470,23 @@ export function YearlyView({
 
       {previousHasData && previous ? (
         <Card>
-          <CardTitle icon={assets.icons.analytics}>Year-over-year comparison</CardTitle>
-          <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-            <p>
-              Gym days: {summary.gym_attended_days} vs {previous.gym_attended_days}
-            </p>
-            <p>
-              Average sleep:{" "}
-              {summary.sleep_status === "not_recorded"
-                ? "Not recorded"
-                : formatMinutes(summary.sleep_average_minutes)}{" "}
-              vs{" "}
-              {previous.sleep_status === "not_recorded"
-                ? "Not recorded"
-                : formatMinutes(previous.sleep_average_minutes)}
-            </p>
-            <p>
-              Career hours: {formatHoursFromMinutes(summary.career_minutes)} vs{" "}
-              {formatHoursFromMinutes(previous.career_minutes)}
-            </p>
-            <p>
-              Startup hours: {formatHoursFromMinutes(summary.startup_minutes)} vs{" "}
-              {formatHoursFromMinutes(previous.startup_minutes)}
-            </p>
+          <CardTitle icon={assets.icons.analytics}>Compared with {year - 1}</CardTitle>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <CompareBar
+              label="Gym days"
+              current={summary.gym_attended_days}
+              previous={previous.gym_attended_days}
+            />
+            <CompareBar
+              label="Career hours"
+              current={summary.career_minutes / 60}
+              previous={previous.career_minutes / 60}
+            />
+            <CompareBar
+              label="Startup hours"
+              current={summary.startup_minutes / 60}
+              previous={previous.startup_minutes / 60}
+            />
           </div>
         </Card>
       ) : null}
@@ -505,25 +494,39 @@ export function YearlyView({
   );
 }
 
-function TrendTable({
-  title,
-  rows,
+function CompareBar({
+  label,
+  current,
+  previous,
 }: {
-  title: string;
-  rows: { date: string; value: string }[];
+  label: string;
+  current: number;
+  previous: number;
 }) {
+  const max = Math.max(current, previous, 1);
   return (
-    <Card>
-      <CardTitle icon={assets.icons.analytics}>{title}</CardTitle>
-      <ul className="mt-4 flex flex-col gap-2 text-sm">
-        {rows.map((row) => (
-          <li key={row.date} className="flex flex-wrap justify-between gap-2 border-t border-border pt-2">
-            <DayLink date={row.date}>{formatLocalDate(row.date)}</DayLink>
-            <span className="text-muted">{row.value}</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <div>
+      <p className="text-sm text-muted">{label}</p>
+      <div className="mt-2 flex flex-col gap-2">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="w-10 text-muted">Now</span>
+          <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-selected">
+            <span className="meter-fill block h-full bg-accent" style={{ width: `${(current / max) * 100}%` }} />
+          </span>
+          <span className="w-12 text-right">{current.toFixed(current % 1 === 0 ? 0 : 1)}</span>
+        </div>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="w-10 text-muted">Then</span>
+          <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-selected">
+            <span
+              className="meter-fill block h-full bg-accent-soft"
+              style={{ width: `${(previous / max) * 100}%` }}
+            />
+          </span>
+          <span className="w-12 text-right">{previous.toFixed(previous % 1 === 0 ? 0 : 1)}</span>
+        </div>
+      </div>
+    </div>
   );
 }
 

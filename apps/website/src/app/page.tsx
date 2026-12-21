@@ -1,23 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AssetIcon, AssetIllustration, EmptyState, Logo, SectionHeading } from "@/components/asset";
+import { AssetIcon, EmptyState, Logo, SectionHeading } from "@/components/asset";
+import { BarChart, StackedBarChart, type ChartPoint, type StackedPoint } from "@/components/charts";
 import { PeriodStats } from "@/components/period-stats";
-import { Card, CardTitle, ErrorCard } from "@/components/ui";
+import { Reveal } from "@/components/reveal";
+import { Card, ErrorCard } from "@/components/ui";
 import { assets } from "@/lib/assets";
 import {
   getOwnerTimezone,
   getProgressOverview,
   getPublicProfile,
+  getYearlySummary,
+  listJourneyDays,
   listProgressPhotos,
   listPublishedReports,
   photoUrl,
+  type DailySummary,
   type PeriodSummary,
   type ProgressPhoto,
   type PublicProfile,
   type PublishedReport,
 } from "@/lib/data";
-import { formatLocalDate, reportMonthSlug } from "@/lib/dates";
-import { formatNotRecorded } from "@/lib/format";
+import { formatLocalDate, monthLabel, reportMonthSlug } from "@/lib/dates";
+import { formatMinutes, formatNotRecorded } from "@/lib/format";
 import { localDateInTimeZone } from "@lifeos/shared-utils";
 
 const periods = [
@@ -25,33 +30,6 @@ const periods = [
   { id: "30d", label: "30 days" },
   { id: "90d", label: "90 days" },
   { id: "year", label: "This year" },
-] as const;
-
-const dimensions = [
-  {
-    title: "Body",
-    copy: "Sleep, morning workouts, gym attendance, and progress photos.",
-    icon: assets.icons.body,
-    illustration: assets.illustrations.body,
-  },
-  {
-    title: "Work",
-    copy: "Career activities, durations, and recorded milestones.",
-    icon: assets.icons.work,
-    illustration: assets.illustrations.work,
-  },
-  {
-    title: "Startup",
-    copy: "Startup work recorded separately from career activity.",
-    icon: assets.icons.startup,
-    illustration: assets.illustrations.startup,
-  },
-  {
-    title: "Mind and Soul",
-    copy: "Daily habits, with missing records shown as not recorded.",
-    icon: assets.icons.mind,
-    illustration: assets.illustrations.mind,
-  },
 ] as const;
 
 export const revalidate = 60;
@@ -70,6 +48,8 @@ export default async function HomePage({
   let overview: PeriodSummary | null = null;
   let photos: ProgressPhoto[] = [];
   let reports: PublishedReport[] = [];
+  let days: DailySummary[] = [];
+  let months: PeriodSummary[] = [];
   let timezone = "Asia/Kolkata";
   let errorMessage: string | null = null;
 
@@ -85,6 +65,20 @@ export default async function HomePage({
     errorMessage = error instanceof Error ? error.message : "Public data could not be loaded.";
   }
 
+  if (!errorMessage && overview) {
+    try {
+      if (period === "year") {
+        const yearly = await getYearlySummary(Number(overview.end_date.slice(0, 4)));
+        months = yearly.months.filter((month) => month.start_date <= overview.end_date);
+      } else {
+        days = await listJourneyDays(overview.start_date, overview.end_date);
+      }
+    } catch {
+      days = [];
+      months = [];
+    }
+  }
+
   const latestReport = reports[0] ?? null;
   const recentReports = reports.slice(0, 3);
 
@@ -92,61 +86,36 @@ export default async function HomePage({
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
       {errorMessage ? <ErrorCard message={errorMessage} /> : null}
 
-      <section className="overflow-hidden rounded-[20px] border border-border bg-surface">
-        <div className="grid gap-6 p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div>
-            <Logo />
-            <p className="mt-5 text-sm uppercase tracking-[0.2em] text-lavender">Public journey</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-              {formatNotRecorded(profile?.headline) === "Not recorded"
-                ? "Life OS"
-                : profile?.headline}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-              {profile?.introduction?.trim()
-                ? profile.introduction
-                : "This public website shows daily activity, long-term progress, and published monthly reports. Missing information is displayed as not recorded."}
-            </p>
-          </div>
-          <AssetIllustration
-            src={assets.illustrations.lifeBalance}
-            alt="Life OS balance across body, mind, soul, and work"
-            className="mx-auto max-w-[280px]"
-          />
+      <Reveal>
+      <section className="card-interactive relative min-h-[420px] overflow-hidden rounded-[20px] border border-border bg-surface">
+        <Image
+          src={assets.photography.hero}
+          alt="A quiet desk at night"
+          fill
+          priority
+          className="object-cover"
+          sizes="(min-width: 1024px) 1024px, 100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/20 sm:bg-gradient-to-r sm:via-background/80 sm:to-background/20" />
+        <div className="relative flex min-h-[420px] max-w-xl flex-col justify-end p-8">
+          <Logo />
+          <p className="mt-5 text-sm uppercase tracking-[0.2em] text-lavender">Public journey</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+            {formatNotRecorded(profile?.headline) === "Not recorded"
+              ? "Life OS"
+              : profile?.headline}
+          </h1>
+          {profile?.introduction?.trim() ? (
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{profile.introduction}</p>
+          ) : null}
         </div>
       </section>
+      </Reveal>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        {dimensions.map((item) => (
-          <Card key={item.title} className="overflow-hidden p-0">
-            <AssetIllustration src={item.illustration} alt="" className="rounded-none" />
-            <div className="p-6">
-              <CardTitle icon={item.icon}>{item.title}</CardTitle>
-              <p className="mt-2 text-sm leading-6 text-muted">{item.copy}</p>
-            </div>
-          </Card>
-        ))}
-      </section>
-
-      <Card>
-        <div className="flex items-start gap-3">
-          <AssetIcon src={assets.icons.focus} size={22} />
-          <div>
-            <p className="text-sm uppercase tracking-[0.16em] text-lavender">Current focus</p>
-            <p className="mt-3 text-lg leading-7">
-              {formatNotRecorded(profile?.current_focus)}
-            </p>
-          </div>
-        </div>
-      </Card>
-
+      <Reveal>
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading
-            icon={assets.icons.analytics}
-            title="Progress overview"
-            copy="Sleep averages use complete nights only. Missing habit records are excluded."
-          />
+          <SectionHeading icon={assets.icons.analytics} title="Progress overview" />
           <div className="flex flex-wrap gap-2">
             {periods.map((item) => (
               <Link
@@ -164,8 +133,33 @@ export default async function HomePage({
           </div>
         </div>
         {overview ? <PeriodStats summary={overview} /> : null}
+        {days.length > 0 ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            <BarChart
+              title="Sleep"
+              points={days.map(sleepPoint)}
+              formatValue={formatMinutes}
+            />
+            <StackedBarChart title="Work hours" points={days.map(workPoint)} />
+          </div>
+        ) : null}
+        {months.length > 0 ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            <BarChart
+              title="Average sleep"
+              points={months.map((month, index) => monthSleepPoint(overview?.end_date.slice(0, 4), index, month))}
+              formatValue={formatMinutes}
+            />
+            <StackedBarChart
+              title="Work hours"
+              points={months.map((month, index) => monthWorkPoint(overview?.end_date.slice(0, 4), index, month))}
+            />
+          </div>
+        ) : null}
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="flex flex-col gap-4">
         <SectionHeading icon={assets.icons.progressPhoto} title="Gym progress gallery" />
         {photos.length === 0 ? (
@@ -194,26 +188,28 @@ export default async function HomePage({
                     {formatLocalDate(localDateInTimeZone(photo.captured_at, timezone))}
                   </p>
                   <p className="mt-2 text-sm text-muted">
-                    Weight: {photo.weight_kg ? `${photo.weight_kg} kg` : "Not recorded"}
+                    {photo.weight_kg ? `${photo.weight_kg} kg` : "Weight not recorded"}
                   </p>
-                  <p className="mt-2 text-sm text-muted">
-                    {formatNotRecorded(photo.notes)}
-                  </p>
+                  {photo.notes?.trim() ? (
+                    <p className="mt-2 text-sm text-muted">{photo.notes}</p>
+                  ) : null}
                 </div>
               </Card>
             ))}
           </div>
         )}
       </section>
+      </Reveal>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <p className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-lavender">
-            <AssetIcon src={assets.icons.report} size={16} />
-            Latest monthly report
-          </p>
+      {reports.length > 0 ? (
+        <Reveal>
+        <section className="grid gap-4 lg:grid-cols-2">
           {latestReport ? (
-            <>
+            <Card>
+              <p className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-lavender">
+                <AssetIcon src={assets.icons.report} size={16} />
+                Latest monthly report
+              </p>
               <h2 className="mt-3 text-2xl font-semibold">
                 {latestReport.reviewed_title?.trim() ||
                   formatLocalDate(latestReport.report_month)}
@@ -227,24 +223,14 @@ export default async function HomePage({
               >
                 Open report
               </Link>
-            </>
-          ) : (
-            <EmptyState
-              src={assets.illustrations.emptyReports}
-              title="Not recorded"
-              copy="Published monthly reports will appear here."
-            />
-          )}
-        </Card>
+            </Card>
+          ) : null}
 
-        <Card>
-          <p className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-lavender">
-            <AssetIcon src={assets.icons.reports} size={16} className="text-lavender" />
-            Recent reports
-          </p>
-          {recentReports.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Not recorded</p>
-          ) : (
+          <Card>
+            <p className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-lavender">
+              <AssetIcon src={assets.icons.reports} size={16} className="text-lavender" />
+              Recent reports
+            </p>
             <ul className="mt-4 flex flex-col gap-3">
               {recentReports.map((report) => (
                 <li key={report.report_month}>
@@ -257,9 +243,64 @@ export default async function HomePage({
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
-      </section>
+          </Card>
+        </section>
+        </Reveal>
+      ) : null}
     </main>
   );
+}
+
+function sleepPoint(day: DailySummary): ChartPoint {
+  const complete = Boolean(day.sleep.complete && day.sleep.duration_minutes != null);
+  return {
+    key: day.date,
+    label: day.date.slice(8),
+    value: complete ? (day.sleep.duration_minutes ?? null) : null,
+    href: `/journey?view=daily&date=${day.date}`,
+    detail: complete ? formatMinutes(day.sleep.duration_minutes) : "Not recorded",
+  };
+}
+
+function workPoint(day: DailySummary): StackedPoint {
+  return {
+    key: day.date,
+    label: day.date.slice(8),
+    career: day.career_minutes,
+    startup: day.startup_minutes,
+    href: `/journey?view=daily&date=${day.date}`,
+  };
+}
+
+function monthSleepPoint(
+  year: string | undefined,
+  index: number,
+  month: PeriodSummary,
+): ChartPoint {
+  const monthNumber = index + 1;
+  return {
+    key: month.start_date,
+    label: monthLabel(Number(year), monthNumber).slice(0, 3),
+    value: month.sleep_status === "not_recorded" ? null : month.sleep_average_minutes,
+    href: `/journey?view=monthly&year=${year}&month=${monthNumber}`,
+    detail:
+      month.sleep_status === "not_recorded"
+        ? "Not recorded"
+        : formatMinutes(month.sleep_average_minutes),
+  };
+}
+
+function monthWorkPoint(
+  year: string | undefined,
+  index: number,
+  month: PeriodSummary,
+): StackedPoint {
+  const monthNumber = index + 1;
+  return {
+    key: month.start_date,
+    label: monthLabel(Number(year), monthNumber).slice(0, 3),
+    career: month.career_minutes,
+    startup: month.startup_minutes,
+    href: `/journey?view=monthly&year=${year}&month=${monthNumber}`,
+  };
 }

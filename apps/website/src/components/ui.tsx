@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AssetIcon, EmptyState } from "@/components/asset";
+import { Meter } from "@/components/meter";
 import { assets } from "@/lib/assets";
 
 export function Card({
@@ -10,7 +11,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-[20px] border border-border bg-surface p-6 ${className}`}>
+    <section className={`card-interactive rounded-[20px] border border-border bg-surface p-6 ${className}`}>
       {children}
     </section>
   );
@@ -20,18 +21,21 @@ export function Stat({
   label,
   value,
   icon,
+  meter,
 }: {
   label: string;
   value: string;
   icon?: string;
+  meter?: { label: string; value: number; max: number };
 }) {
   return (
-    <article className="rounded-[20px] border border-border bg-surface p-6">
+    <article className="card-interactive rounded-[20px] border border-border bg-surface p-6">
       <div className="flex items-center gap-2">
         {icon ? <AssetIcon src={icon} size={18} /> : null}
         <h2 className="text-sm uppercase tracking-[0.16em] text-lavender">{label}</h2>
       </div>
-      <p className="mt-3 text-2xl font-semibold">{value}</p>
+      <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
+      {meter ? <Meter label={meter.label} value={meter.value} max={meter.max} /> : null}
     </article>
   );
 }

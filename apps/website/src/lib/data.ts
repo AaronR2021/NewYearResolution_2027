@@ -1,3 +1,4 @@
+import { mondayOf, shiftLocalDate } from "@/lib/dates";
 import { publicStorageUrl, supabase } from "@/lib/supabase";
 
 export type SocialLink = {
@@ -143,6 +144,42 @@ export async function getMonthlySummary(year: number, month: number): Promise<Mo
 
 export async function getYearlySummary(year: number): Promise<YearlySummary> {
   return rpc<YearlySummary>("get_yearly_summary", { year });
+}
+
+export async function listJourneyDays(
+  startDate: string,
+  endDate: string,
+): Promise<DailySummary[]> {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) {
+    return [];
+  }
+
+  const span = Math.round((end - start) / 86_400_000) + 1;
+  if (span <= 7) {
+    return listDailySummaries(startDate, endDate);
+  }
+
+  const weeks: string[] = [];
+  let cursor = mondayOf(startDate);
+  const lastMonday = mondayOf(endDate);
+  while (cursor <= lastMonday) {
+    weeks.push(cursor);
+    cursor = shiftLocalDate(cursor, 7);
+  }
+
+  const summaries = await Promise.all(weeks.map((week) => getWeeklySummary(week)));
+  const byDate = new Map<string, DailySummary>();
+  for (const summary of summaries) {
+    for (const day of summary.days) {
+      if (day.date >= startDate && day.date <= endDate) {
+        byDate.set(day.date, day);
+      }
+    }
+  }
+
+  return [...byDate.values()].sort((left, right) => left.date.localeCompare(right.date));
 }
 
 export async function listDailySummaries(
