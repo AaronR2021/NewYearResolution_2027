@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
@@ -162,8 +163,9 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
   return (
     <SectionCard
       title={label}
-      subtitle="Tap a preset to log 60 minutes now."
-      icon={<Icon size={22} color={colors.primaryLight} />}>
+      subtitle={workstream === 'career' ? 'Log the work that moves the career.' : 'Log the work that builds the startup.'}
+      icon={<Icon size={22} color={colors.primaryLight} />}
+      image={workstream === 'career' ? photos.career : photos.startup}>
       <View style={styles.presetRow}>
         {presets
           .filter((preset) => preset.is_active)

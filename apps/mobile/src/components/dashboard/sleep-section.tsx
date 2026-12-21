@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
@@ -111,7 +112,8 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
             ? 'Bedtime saved. Tap Woke up when you rise.'
             : 'One tap saves the current time.'
       }
-      icon={<AppIcons.ActivitiesSleep size={22} color={colors.primaryLight} />}>
+      icon={<AppIcons.ActivitiesSleep size={22} color={colors.primaryLight} />}
+      image={photos.sleep}>
       <View style={styles.actions}>
         <Pressable
           onPress={() => void onGoodNight()}

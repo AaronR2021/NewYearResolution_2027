@@ -1,9 +1,11 @@
 import { localDateInTimeZone } from '@lifeos/shared-utils';
+import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBranding, AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { ActivitySection } from '@/components/dashboard/activity-section';
 import { DateBar } from '@/components/dashboard/date-bar';
 import { GymSection } from '@/components/dashboard/gym-section';
@@ -13,8 +15,26 @@ import { WorkoutSection } from '@/components/dashboard/workout-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth } from '@/constants/theme';
-import { colors, spacing } from '@/constants/tokens';
+import { colors, radii, spacing } from '@/constants/tokens';
 import { useAuth } from '@/providers/auth-provider';
+
+function greetingFor(timeZone: string): string {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone,
+    }).format(new Date()),
+  );
+
+  if (hour < 12) {
+    return 'Good morning';
+  }
+  if (hour < 17) {
+    return 'Good afternoon';
+  }
+  return 'Good evening';
+}
 
 export default function HomeScreen() {
   const { session, profile, signOut } = useAuth();
@@ -22,6 +42,7 @@ export default function HomeScreen() {
   const userId = session?.user.id;
   const today = useMemo(() => localDateInTimeZone(new Date(), timeZone), [timeZone]);
   const [activityDate, setActivityDate] = useState(today);
+  const greeting = useMemo(() => greetingFor(timeZone), [timeZone]);
 
   if (!userId) {
     return null;
@@ -31,18 +52,24 @@ export default function HomeScreen() {
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <AppBranding.LogoPrimary width={148} height={51} />
-            <Pressable onPress={() => void signOut()} style={styles.signOut}>
-              <AppIcons.Profile size={20} color={colors.primaryLight} />
-              <ThemedText type="small">Sign out</ThemedText>
-            </Pressable>
+          <View style={styles.hero}>
+            <Image source={photos.today} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <View style={styles.heroScrim} />
+            <View style={styles.header}>
+              <AppBranding.LogoPrimary width={132} height={46} />
+              <Pressable onPress={() => void signOut()} style={styles.signOut}>
+                <AppIcons.Profile size={20} color={colors.primaryLight} />
+                <ThemedText type="small">Sign out</ThemedText>
+              </Pressable>
+            </View>
+            <View style={styles.heroCopy}>
+              <ThemedText type="small" themeColor="lavender">
+                {greeting}
+              </ThemedText>
+              <ThemedText type="subtitle">Today</ThemedText>
+              <ThemedText themeColor="textSecondary">Record the day while it is still yours.</ThemedText>
+            </View>
           </View>
-
-          <ThemedText type="subtitle">Today</ThemedText>
-          <ThemedText themeColor="textSecondary">
-            Tap once to save. Missing records stay not recorded.
-          </ThemedText>
 
           <DateBar value={activityDate} today={today} timeZone={timeZone} onChange={setActivityDate} />
 
@@ -73,12 +100,30 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
+  hero: {
+    marginHorizontal: -spacing.md,
+    minHeight: 240,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    borderBottomLeftRadius: radii.xl,
+    borderBottomRightRadius: radii.xl,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(8, 15, 26, 0.38)',
+  },
   header: {
     paddingTop: spacing.md,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
+  },
+  heroCopy: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.xs,
   },
   signOut: {
     flexDirection: 'row',

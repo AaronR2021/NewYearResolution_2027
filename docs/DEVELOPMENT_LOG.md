@@ -45,3 +45,4 @@
 - Removed the Home life-dimension cards and current focus. Published monthly reports stay hidden, including the navigation link, until at least one report is published.
 - Replaced text-heavy progress summaries with rings, work-split bars, sleep and work charts, and habit heatmaps. Charts use recorded Supabase values. Missing sleep stays blank and is not drawn as zero.
 - Added original night photography for the Home hero, Journey banner, and page atmosphere. The images are decorative and do not represent recorded progress.
+- Added original photography to the mobile sign-in screen, Today hero, and each dashboard section so the daily app feels more motivating. Recording actions and saved data are unchanged.

@@ -1,8 +1,10 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBranding } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Radii, Spacing } from '@/constants/theme';
@@ -28,16 +30,16 @@ export default function SignInScreen() {
 
   return (
     <ThemedView style={styles.container}>
+      <Image source={photos.signIn} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <View style={styles.scrim} />
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
+        <View style={styles.heroSection}>
           <AppBranding.LogoPrimary width={220} height={76} />
-          <ThemedText type="small" themeColor="lavender">
-            Owner access
-          </ThemedText>
+          <ThemedText type="subtitle">Begin the day</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-            Sign in with the allowlisted Google account to record daily activity.
+            Sign in to record sleep, training, habits, and the work that matters.
           </ThemedText>
-        </ThemedView>
+        </View>
 
         <Pressable
           onPress={() => void onPress()}
@@ -62,10 +64,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  scrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(8, 15, 26, 0.46)',
+  },
   safeArea: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.five,
     maxWidth: MaxContentWidth,
     width: '100%',
     alignSelf: 'center',

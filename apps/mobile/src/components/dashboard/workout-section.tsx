@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { StatusPills } from '@/components/dashboard/status-pills';
 import { ThemedText } from '@/components/themed-text';
@@ -81,8 +82,9 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
   return (
     <SectionCard
       title="Morning workout"
-      subtitle="Tap a status to save. Separate from gym."
-      icon={<AppIcons.MorningWorkout size={22} color={colors.primaryLight} />}>
+      subtitle="Separate from gym."
+      icon={<AppIcons.MorningWorkout size={22} color={colors.primaryLight} />}
+      image={photos.workout}>
       <StatusPills
         options={STATUS_OPTIONS}
         value={status}

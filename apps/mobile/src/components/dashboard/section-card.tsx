@@ -1,48 +1,83 @@
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { colors, radii, spacing } from '@/constants/tokens';
 
 type SectionCardProps = {
   title: string;
   subtitle?: string;
   icon: ReactNode;
+  image?: number;
   children: ReactNode;
 };
 
-export function SectionCard({ title, subtitle, icon, children }: SectionCardProps) {
+export function SectionCard({ title, subtitle, icon, image, children }: SectionCardProps) {
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <View style={styles.header}>
-        <View style={styles.iconWrap}>{icon}</View>
-        <View style={styles.headerText}>
-          <ThemedText type="smallBold">{title}</ThemedText>
-          {subtitle ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {subtitle}
-            </ThemedText>
-          ) : null}
+    <View style={styles.card}>
+      {image ? (
+        <View style={styles.banner}>
+          <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <View style={styles.scrim} />
+          <View style={styles.bannerHeader}>
+            <View style={styles.iconWrap}>{icon}</View>
+            <View style={styles.headerText}>
+              <ThemedText type="smallBold">{title}</ThemedText>
+              {subtitle ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {subtitle}
+                </ThemedText>
+              ) : null}
+            </View>
+          </View>
         </View>
-      </View>
-      {children}
-    </ThemedView>
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.iconWrap}>{icon}</View>
+          <View style={styles.headerText}>
+            <ThemedText type="smallBold">{title}</ThemedText>
+            {subtitle ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {subtitle}
+              </ThemedText>
+            ) : null}
+          </View>
+        </View>
+      )}
+      <View style={styles.body}>{children}</View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.md,
-    padding: spacing.md,
+    overflow: 'hidden',
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  banner: {
+    height: 132,
+    justifyContent: 'flex-end',
+  },
+  scrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(8, 15, 26, 0.42)',
+  },
+  bannerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
   },
   iconWrap: {
     width: 40,
@@ -50,10 +85,14 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: 'rgba(30, 41, 59, 0.88)',
   },
   headerText: {
     flex: 1,
     gap: 2,
+  },
+  body: {
+    gap: spacing.md,
+    padding: spacing.md,
   },
 });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { StatusPills } from '@/components/dashboard/status-pills';
 import { ThemedText } from '@/components/themed-text';
@@ -105,8 +106,9 @@ export function HabitsSection({ userId, activityDate }: HabitsSectionProps) {
   return (
     <SectionCard
       title="Habits"
-      subtitle="Tap a status to save."
-      icon={<AppIcons.HabitsHabit size={22} color={colors.primaryLight} />}>
+      subtitle="Mark each habit for this day."
+      icon={<AppIcons.HabitsHabit size={22} color={colors.primaryLight} />}
+      image={photos.habits}>
       {habits.map((habit) => (
         <View key={habit.id} style={styles.habitRow}>
           <View style={styles.habitName}>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
+import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { StatusPills } from '@/components/dashboard/status-pills';
 import { ThemedText } from '@/components/themed-text';
@@ -142,8 +143,9 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
   return (
     <SectionCard
       title="Gym"
-      subtitle="Tap attendance to save. Photos stay locked for 30 days after the last upload."
-      icon={<AppIcons.ActivitiesGym size={22} color={colors.primaryLight} />}>
+      subtitle="Photos unlock 30 days after the last upload."
+      icon={<AppIcons.ActivitiesGym size={22} color={colors.primaryLight} />}
+      image={photos.gym}>
       <StatusPills
         options={ATTENDANCE_OPTIONS}
         value={status}
