@@ -21,7 +21,28 @@ function readAuthParams(url: string): URLSearchParams {
   return merged;
 }
 
+async function existingSessionPresent(): Promise<boolean> {
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session);
+}
+
+let sessionFromUrl: Promise<void> | null = null;
+
 export async function createSessionFromUrl(url: string): Promise<void> {
+  if (!sessionFromUrl) {
+    sessionFromUrl = exchangeSessionFromUrl(url).finally(() => {
+      sessionFromUrl = null;
+    });
+  }
+
+  await sessionFromUrl;
+}
+
+async function exchangeSessionFromUrl(url: string): Promise<void> {
+  if (await existingSessionPresent()) {
+    return;
+  }
+
   const params = readAuthParams(url);
   const errorDescription = params.get('error_description') ?? params.get('error');
   if (errorDescription) {
@@ -32,6 +53,10 @@ export async function createSessionFromUrl(url: string): Promise<void> {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (await existingSessionPresent()) {
+        return;
+      }
       throw error;
     }
     return;
@@ -45,6 +70,9 @@ export async function createSessionFromUrl(url: string): Promise<void> {
       refresh_token: refreshToken,
     });
     if (error) {
+      if (await existingSessionPresent()) {
+        return;
+      }
       throw error;
     }
     return;
@@ -74,12 +102,16 @@ export async function signInWithGoogle(): Promise<'signed-in' | 'cancelled'> {
   }
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type !== 'success') {
-    return 'cancelled';
+  if (result.type === 'success') {
+    await createSessionFromUrl(result.url);
+    return 'signed-in';
   }
 
-  await createSessionFromUrl(result.url);
-  return 'signed-in';
+  if (await existingSessionPresent()) {
+    return 'signed-in';
+  }
+
+  return 'cancelled';
 }
 
 async function readFunctionError(error: unknown): Promise<string> {

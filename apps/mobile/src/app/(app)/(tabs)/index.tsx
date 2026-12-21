@@ -45,7 +45,13 @@ export default function HomeScreen() {
   const greeting = useMemo(() => greetingFor(timeZone), [timeZone]);
 
   if (!userId) {
-    return null;
+    return (
+      <ThemedView style={styles.screen}>
+        <SafeAreaView style={styles.safeArea}>
+          <ThemedText themeColor="textSecondary">Opening Life OS…</ThemedText>
+        </SafeAreaView>
+      </ThemedView>
+    );
   }
 
   return (

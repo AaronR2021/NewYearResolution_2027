@@ -47,3 +47,5 @@
 - Added original night photography for the Home hero, Journey banner, and page atmosphere. The images are decorative and do not represent recorded progress.
 - Added original photography to the mobile sign-in screen, Today hero, and each dashboard section so the daily app feels more motivating. Recording actions and saved data are unchanged.
 - Stopped the website asset sync from deleting `public/assets/photography` during build. That deletion made the live Journey and Home photos return 404 on Vercel.
+- Fixed the Android blank screen after Google sign-in. Returning from the auth browser could leave the Today screen mounted on a stopped surface. If the resumed screen has no painted content, the app restarts its process once so the saved session can open the dashboard.
+- Cleared the hosted test records so tracking can start fresh. Sleep, morning workout, habit logs, activities, the activity preset, and the progress photo were removed. The owner sign-in, profile, and four starter habits were kept.

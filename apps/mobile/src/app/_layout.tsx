@@ -3,8 +3,11 @@ import 'react-native-get-random-values';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 
@@ -39,7 +42,11 @@ function RootNavigator() {
   const isOwnerReady = Boolean(session && profile);
 
   if (isLoading) {
-    return null;
+    return (
+      <ThemedView style={styles.loading}>
+        <ThemedText themeColor="textSecondary">Opening Life OS…</ThemedText>
+      </ThemedView>
+    );
   }
 
   return (
@@ -55,3 +62,11 @@ function RootNavigator() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

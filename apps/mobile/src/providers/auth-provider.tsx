@@ -81,12 +81,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     const bootstrap = async () => {
       try {
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) {
-          throw sessionError;
+        let sessionResult = await supabase.auth.getSession();
+        if (sessionResult.error) {
+          sessionResult = await supabase.auth.getSession();
+        }
+        if (sessionResult.error) {
+          throw sessionResult.error;
         }
         if (isMounted) {
-          await applySession(data.session);
+          await applySession(sessionResult.data.session);
         }
       } catch (caught) {
         if (isMounted) {
