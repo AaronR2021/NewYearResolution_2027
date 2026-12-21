@@ -20,11 +20,12 @@ function copyTree(source, destination) {
   }
 }
 
-rmSync(destinationRoot, { recursive: true, force: true });
 mkdirSync(destinationRoot, { recursive: true });
 
 for (const folder of folders) {
-  copyTree(join(sourceRoot, folder), join(destinationRoot, folder));
+  const destination = join(destinationRoot, folder);
+  rmSync(destination, { recursive: true, force: true });
+  copyTree(join(sourceRoot, folder), destination);
 }
 
 copyFileSync(

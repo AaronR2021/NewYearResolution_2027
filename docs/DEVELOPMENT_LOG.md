@@ -46,3 +46,4 @@
 - Replaced text-heavy progress summaries with rings, work-split bars, sleep and work charts, and habit heatmaps. Charts use recorded Supabase values. Missing sleep stays blank and is not drawn as zero.
 - Added original night photography for the Home hero, Journey banner, and page atmosphere. The images are decorative and do not represent recorded progress.
 - Added original photography to the mobile sign-in screen, Today hero, and each dashboard section so the daily app feels more motivating. Recording actions and saved data are unchanged.
+- Stopped the website asset sync from deleting `public/assets/photography` during build. That deletion made the live Journey and Home photos return 404 on Vercel.
