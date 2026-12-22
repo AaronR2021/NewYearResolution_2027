@@ -49,3 +49,5 @@
 - Stopped the website asset sync from deleting `public/assets/photography` during build. That deletion made the live Journey and Home photos return 404 on Vercel.
 - Fixed the Android blank screen after Google sign-in. Returning from the auth browser could leave the Today screen mounted on a stopped surface. If the resumed screen has no painted content, the app restarts its process once so the saved session can open the dashboard.
 - Cleared the hosted test records so tracking can start fresh. Sleep, morning workout, habit logs, activities, the activity preset, and the progress photo were removed. The owner sign-in, profile, and four starter habits were kept.
+- Updated the mobile Today dashboard so each section uses the same save action, clears its text fields after a successful save, and can be opened from a horizontal section filter under Jump to date. Career and startup rows keep the duration visible when the title is long.
+- Allowed more than one sleep record on the same date, so a 1:00 bedtime and a later sleep that starts the same morning are both kept. Daily sleep totals now add those sessions together.

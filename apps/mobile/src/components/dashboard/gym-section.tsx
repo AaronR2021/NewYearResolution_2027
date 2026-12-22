@@ -2,12 +2,13 @@ import type { ProgressPhotoCountdown } from '@lifeos/shared-types';
 import { formatZonedDateTime, zonedLocalInputToIso } from '@lifeos/shared-utils';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { StatusPills } from '@/components/dashboard/status-pills';
+import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
 import {
@@ -36,9 +37,12 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
   const [status, setStatus] = useState<GymAttendanceStatus>('not_recorded');
   const [durationMinutes, setDurationMinutes] = useState('');
   const [notes, setNotes] = useState('');
+  const [savedDuration, setSavedDuration] = useState('');
+  const [savedNotes, setSavedNotes] = useState('');
   const [countdown, setCountdown] = useState<ProgressPhotoCountdown | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const uploadLocked = isProgressPhotoUploadLocked(countdown);
 
   const load = useCallback(async () => {
@@ -47,8 +51,10 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
       getProgressPhotoCountdown(),
     ]);
     setStatus(gymStatus(row));
-    setDurationMinutes(row?.duration_minutes ? String(row.duration_minutes) : '');
-    setNotes(row?.notes ?? '');
+    setDurationMinutes('');
+    setNotes('');
+    setSavedDuration(row?.duration_minutes ? String(row.duration_minutes) : '');
+    setSavedNotes(row?.notes ?? '');
     setCountdown(nextCountdown);
   }, [activityDate, userId]);
 
@@ -63,8 +69,11 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
         ]);
         if (isMounted) {
           setStatus(gymStatus(row));
-          setDurationMinutes(row?.duration_minutes ? String(row.duration_minutes) : '');
-          setNotes(row?.notes ?? '');
+          setDurationMinutes('');
+          setNotes('');
+          setSavedDuration(row?.duration_minutes ? String(row.duration_minutes) : '');
+          setSavedNotes(row?.notes ?? '');
+          setSavedMessage(null);
           setCountdown(nextCountdown);
         }
       } catch (caught) {
@@ -85,14 +94,23 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
     setStatus(nextStatus);
     setIsSaving(true);
     setError(null);
+    setSavedMessage(null);
     try {
+      const durationToSave =
+        nextStatus === 'not_recorded' ? '' : durationMinutes.trim() || savedDuration;
+      const notesToSave = nextStatus === 'not_recorded' ? '' : notes.trim() || savedNotes;
       await saveGymAttendance({
         userId,
         attendanceDate: activityDate,
         status: nextStatus,
-        durationMinutes: nextStatus === 'not_recorded' ? '' : durationMinutes,
-        notes: nextStatus === 'not_recorded' ? '' : notes,
+        durationMinutes: durationToSave,
+        notes: notesToSave,
       });
+      setDurationMinutes('');
+      setNotes('');
+      setSavedDuration(durationToSave);
+      setSavedNotes(notesToSave);
+      setSavedMessage(nextStatus === 'not_recorded' ? 'Gym cleared.' : 'Gym saved.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save gym attendance.');
       await load();
@@ -152,32 +170,35 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
         disabled={isSaving}
         onChange={(nextStatus) => void persist(nextStatus)}
       />
-      <TextInput
-        value={durationMinutes}
-        onChangeText={setDurationMinutes}
-        onBlur={() => {
-          if (status !== 'not_recorded') {
-            void persist(status);
-          }
-        }}
-        keyboardType="number-pad"
-        placeholder="Optional minutes"
-        placeholderTextColor={colors.textMuted}
-        editable={status !== 'not_recorded'}
-        style={styles.input}
-      />
-      <TextInput
-        value={notes}
-        onChangeText={setNotes}
-        onBlur={() => {
-          if (status !== 'not_recorded') {
-            void persist(status);
-          }
-        }}
-        placeholder="Optional notes"
-        placeholderTextColor={colors.textMuted}
-        editable={status !== 'not_recorded'}
-        style={styles.input}
+      {savedDuration || savedNotes ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Saved: {[savedDuration ? `${savedDuration} min` : null, savedNotes].filter(Boolean).join(' · ')}
+        </ThemedText>
+      ) : null}
+      <View style={styles.saveRow}>
+        <TextInput
+          value={durationMinutes}
+          onChangeText={setDurationMinutes}
+          keyboardType="number-pad"
+          placeholder="Optional minutes"
+          placeholderTextColor={colors.textMuted}
+          editable={status !== 'not_recorded' && !isSaving}
+          style={[styles.input, styles.minutes]}
+        />
+        <TextInput
+          value={notes}
+          onChangeText={setNotes}
+          placeholder="Optional notes"
+          placeholderTextColor={colors.textMuted}
+          editable={status !== 'not_recorded' && !isSaving}
+          style={[styles.input, styles.flex]}
+        />
+      </View>
+      <SubmitButton
+        label="Save gym details"
+        saving={isSaving}
+        disabled={status === 'not_recorded' || (!durationMinutes.trim() && !notes.trim())}
+        onPress={() => void persist(status)}
       />
       <ThemedText type="small" themeColor="textSecondary">
         {countdown?.next_target_at
@@ -193,6 +214,11 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
           {uploadLocked ? 'Photo locked for 30 days' : 'Upload progress photo'}
         </ThemedText>
       </Pressable>
+      {savedMessage ? (
+        <ThemedText type="small" themeColor="lavender">
+          {savedMessage}
+        </ThemedText>
+      ) : null}
       {error ? (
         <ThemedText type="small" themeColor="lavender">
           {error}
@@ -203,6 +229,19 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
 }
 
 const styles = StyleSheet.create({
+  saveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  flex: {
+    flex: 1,
+    minWidth: 0,
+  },
+  minutes: {
+    width: 88,
+    flexShrink: 0,
+  },
   input: {
     color: colors.text,
     backgroundColor: colors.surface,

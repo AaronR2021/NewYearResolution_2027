@@ -29,10 +29,11 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
   const [logs, setLogs] = useState<SleepLog[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const today = localDateInTimeZone(new Date(), timeZone);
   const openLog = useMemo(() => findOpenSleepLog(logs), [logs]);
-  const tonight = logs.find((log) => log.sleep_date === today) ?? openLog;
-  const duration = tonight ? sleepDurationMinutes(tonight.bedtime_at, tonight.wake_at) : null;
+  const latest = openLog ?? logs[0] ?? null;
+  const duration = latest ? sleepDurationMinutes(latest.bedtime_at, latest.wake_at) : null;
 
   const refresh = useCallback(async () => {
     setLogs(await listSleepLogs(userId));
@@ -62,18 +63,22 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
   }, [userId]);
 
   const onGoodNight = async () => {
-    const bedtimeAt = new Date().toISOString();
-    const sleepDate = localDateInTimeZone(bedtimeAt, timeZone);
-    if (logs.find((log) => log.sleep_date === sleepDate)?.bedtime_at) {
-      setError('Bedtime is already recorded for this night.');
+    if (openLog) {
+      setError('Wake up from the current sleep before starting another.');
       return;
     }
 
     setIsSaving(true);
     setError(null);
+    setSavedMessage(null);
     try {
-      await saveBedtimeCheckIn({ userId, timeZone, bedtimeAt });
+      await saveBedtimeCheckIn({
+        userId,
+        timeZone,
+        bedtimeAt: new Date().toISOString(),
+      });
       await refresh();
+      setSavedMessage('Bedtime saved.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save bedtime.');
     } finally {
@@ -83,18 +88,19 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
 
   const onWokeUp = async () => {
     const wakeAt = new Date().toISOString();
-    const sleepDate = openLog?.sleep_date ?? today;
-    const existing = openLog ?? logs.find((log) => log.sleep_date === sleepDate) ?? null;
-    if (existing?.wake_at) {
-      setError('Wake-up is already recorded for this night.');
-      return;
-    }
 
     setIsSaving(true);
     setError(null);
+    setSavedMessage(null);
     try {
-      await saveWakeCheckIn({ userId, wakeAt, sleepDate, openLog: existing });
+      await saveWakeCheckIn({
+        userId,
+        wakeAt,
+        sleepDate: openLog?.sleep_date ?? today,
+        openLog,
+      });
       await refresh();
+      setSavedMessage('Wake-up saved.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save wake-up.');
     } finally {
@@ -110,7 +116,7 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
           ? formatSleepDuration(duration)
           : openLog
             ? 'Bedtime saved. Tap Woke up when you rise.'
-            : 'One tap saves the current time.'
+            : 'One tap saves the current time. A later sleep the same day starts a new record.'
       }
       icon={<AppIcons.ActivitiesSleep size={22} color={colors.primaryLight} />}
       image={photos.sleep}>
@@ -120,33 +126,43 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
           disabled={isSaving}
           style={[styles.action, styles.primary, isSaving && styles.disabled]}>
           <AppIcons.SleepOutline size={18} color={colors.text} />
-          <ThemedText type="smallBold">Good night</ThemedText>
+          <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'Good night'}</ThemedText>
         </Pressable>
         <Pressable
           onPress={() => void onWokeUp()}
           disabled={isSaving}
           style={[styles.action, styles.secondary, isSaving && styles.disabled]}>
           <AppIcons.ProgressSleep size={18} color={colors.primaryLight} />
-          <ThemedText type="smallBold">Woke up</ThemedText>
+          <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'Woke up'}</ThemedText>
         </Pressable>
       </View>
-      {tonight ? (
+      {latest ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Bedtime {formatZonedDateTime(tonight.bedtime_at, timeZone)} · Wake-up{' '}
-          {formatZonedDateTime(tonight.wake_at, timeZone)}
+          Bedtime {formatZonedDateTime(latest.bedtime_at, timeZone)} · Wake-up{' '}
+          {formatZonedDateTime(latest.wake_at, timeZone)}
         </ThemedText>
       ) : null}
-      {logs.slice(0, 5).map((log) => {
+      {logs.slice(0, 6).map((log) => {
         const nightDuration = sleepDurationMinutes(log.bedtime_at, log.wake_at);
         return (
           <View key={log.id} style={styles.nightRow}>
-            <ThemedText type="smallBold">{log.sleep_date}</ThemedText>
+            <View style={styles.nightCopy}>
+              <ThemedText type="smallBold">{log.sleep_date}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {formatZonedDateTime(log.bedtime_at, timeZone)}
+              </ThemedText>
+            </View>
             <ThemedText type="small" themeColor="textSecondary">
               {nightDuration === null ? 'Incomplete' : formatSleepDuration(nightDuration)}
             </ThemedText>
           </View>
         );
       })}
+      {savedMessage ? (
+        <ThemedText type="small" themeColor="lavender">
+          {savedMessage}
+        </ThemedText>
+      ) : null}
       {error ? (
         <ThemedText type="small" themeColor="lavender">
           {error}
@@ -169,6 +185,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     borderRadius: radii.md,
     paddingVertical: spacing.sm,
+    minHeight: 44,
   },
   primary: {
     backgroundColor: colors.primary,
@@ -184,6 +201,11 @@ const styles = StyleSheet.create({
   nightRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     gap: spacing.sm,
+  },
+  nightCopy: {
+    flex: 1,
+    gap: 2,
   },
 });

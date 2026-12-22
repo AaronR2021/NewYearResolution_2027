@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
+import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
 import {
@@ -36,7 +37,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
   const [presets, setPresets] = useState<ActivityPreset[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [title, setTitle] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState('60');
+  const [durationMinutes, setDurationMinutes] = useState('');
   const [presetName, setPresetName] = useState('');
   const [editingId, setEditingId] = useState<string | undefined>();
   const [editingPresetId, setEditingPresetId] = useState<string | undefined>();
@@ -45,6 +46,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const label = workstream === 'career' ? 'Career' : 'Startup';
   const Icon = workstream === 'career' ? AppIcons.Career : AppIcons.ActivitiesStartup;
 
@@ -71,9 +73,10 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
           setActivities(nextActivities);
           setEditingId(undefined);
           setTitle('');
-          setDurationMinutes('60');
+          setDurationMinutes('');
           setConflicts([]);
           setPendingSave(null);
+          setSavedMessage(null);
         }
       } catch (caught) {
         if (isMounted) {
@@ -96,6 +99,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
   const persist = async (input: PendingSave, overlapConfirmed = false) => {
     setIsSaving(true);
     setError(null);
+    setSavedMessage(null);
     try {
       await saveActivity({
         id: input.id,
@@ -112,10 +116,11 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
         isMilestone: false,
       });
       setTitle('');
-      setDurationMinutes('60');
+      setDurationMinutes('');
       setEditingId(undefined);
       setConflicts([]);
       setPendingSave(null);
+      setSavedMessage(input.id ? 'Activity updated.' : 'Activity saved.');
       await refresh();
     } catch (caught) {
       if (caught instanceof ActivityOverlapError) {
@@ -143,6 +148,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
       });
       setPresetName('');
       setEditingPresetId(undefined);
+      setSavedMessage(editingPresetId ? 'Preset updated.' : 'Preset saved.');
       await refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save the preset.');
@@ -155,6 +161,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
     setEditingId(activity.id);
     setTitle(activity.title);
     setDurationMinutes(String(activity.duration_minutes));
+    setSavedMessage(null);
     setConflicts([]);
     setPendingSave(null);
     setError(null);
@@ -181,48 +188,50 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
             </Pressable>
           ))}
       </View>
+      <TextInput
+        value={title}
+        onChangeText={setTitle}
+        placeholder={editingId ? 'Edit activity' : 'Custom activity'}
+        placeholderTextColor={colors.textMuted}
+        style={styles.input}
+      />
       <View style={styles.inlineRow}>
-        <TextInput
-          value={title}
-          onChangeText={setTitle}
-          placeholder={editingId ? 'Edit activity' : 'Custom activity'}
-          placeholderTextColor={colors.textMuted}
-          style={[styles.input, styles.flex]}
-        />
         <TextInput
           value={durationMinutes}
           onChangeText={setDurationMinutes}
           keyboardType="number-pad"
-          placeholder="Min"
+          placeholder="Minutes"
           placeholderTextColor={colors.textMuted}
           style={[styles.input, styles.minutes]}
         />
-        <Pressable
-          onPress={() => {
-            const duration = Number(durationMinutes);
-            if (!title.trim() || !Number.isInteger(duration) || duration <= 0) {
-              setError('Enter a title and a positive duration.');
-              return;
-            }
-            const existing = activities.find((activity) => activity.id === editingId);
-            void persist({
-              id: editingId,
-              title: title.trim(),
-              presetId: existing?.preset_id ?? null,
-              duration,
-            });
-          }}
-          disabled={isSaving}
-          style={styles.smallButton}>
-          <ThemedText type="smallBold">{editingId ? 'Save' : 'Log'}</ThemedText>
-        </Pressable>
+        <View style={styles.submitWrap}>
+          <SubmitButton
+            label={editingId ? 'Save' : 'Log'}
+            saving={isSaving}
+            disabled={!title.trim()}
+            onPress={() => {
+              const duration = Number(durationMinutes);
+              if (!title.trim() || !Number.isInteger(duration) || duration <= 0) {
+                setError('Enter a title and a positive duration.');
+                return;
+              }
+              const existing = activities.find((activity) => activity.id === editingId);
+              void persist({
+                id: editingId,
+                title: title.trim(),
+                presetId: existing?.preset_id ?? null,
+                duration,
+              });
+            }}
+          />
+        </View>
       </View>
       {editingId ? (
         <Pressable
           onPress={() => {
             setEditingId(undefined);
             setTitle('');
-            setDurationMinutes('60');
+            setDurationMinutes('');
           }}>
           <ThemedText type="small" themeColor="lavender">
             Cancel edit
@@ -237,12 +246,11 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
               {formatZonedDateTime(conflict.ended_at, timeZone)})
             </ThemedText>
           ))}
-          <Pressable
+          <SubmitButton
+            label="Save anyway"
+            saving={isSaving}
             onPress={() => void persist(pendingSave, true)}
-            disabled={isSaving}
-            style={styles.smallButton}>
-            <ThemedText type="smallBold">Save anyway</ThemedText>
-          </Pressable>
+          />
         </View>
       ) : null}
       {activities.length === 0 ? (
@@ -252,8 +260,10 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
       ) : (
         activities.map((activity) => (
           <Pressable key={activity.id} onPress={() => startEdit(activity)} style={styles.activityRow}>
-            <ThemedText type="smallBold">{activity.title}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="smallBold" style={styles.activityTitle}>
+              {activity.title}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.activityDuration}>
               {activity.duration_minutes} min
             </ThemedText>
           </Pressable>
@@ -267,12 +277,12 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
           placeholderTextColor={colors.textMuted}
           style={[styles.input, styles.flex]}
         />
-        <Pressable
+        <SubmitButton
+          label={editingPresetId ? 'Save' : 'Add'}
+          saving={isSaving}
+          disabled={!presetName.trim()}
           onPress={() => void onCreatePreset()}
-          disabled={isSaving || !presetName.trim()}
-          style={styles.smallButton}>
-          <ThemedText type="smallBold">{editingPresetId ? 'Save' : 'Add'}</ThemedText>
-        </Pressable>
+        />
       </View>
       <Pressable onPress={() => setManagePresets((current) => !current)}>
         <ThemedText type="small" themeColor="lavender">
@@ -326,6 +336,11 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
             </View>
           ))
         : null}
+      {savedMessage ? (
+        <ThemedText type="small" themeColor="lavender">
+          {savedMessage}
+        </ThemedText>
+      ) : null}
       {error ? (
         <ThemedText type="small" themeColor="lavender">
           {error}
@@ -366,20 +381,27 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+    minWidth: 0,
   },
   minutes: {
-    width: 72,
+    width: 104,
+    flexShrink: 0,
   },
-  smallButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+  submitWrap: {
+    flex: 1,
   },
   activityRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  activityTitle: {
+    flex: 1,
+    minWidth: 0,
+  },
+  activityDuration: {
+    flexShrink: 0,
   },
   conflictBox: {
     gap: spacing.sm,

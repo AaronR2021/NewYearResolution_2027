@@ -86,7 +86,17 @@ export function DailyView({
           <p className="mt-4 text-3xl font-semibold tracking-tight">
             {sleepComplete ? formatMinutes(summary.sleep.duration_minutes) : "Not recorded"}
           </p>
-          {summary.sleep.status === "recorded" ? (
+          {summary.sleep.sessions && summary.sleep.sessions.length > 0 ? (
+            <div className="mt-4 flex flex-col gap-3">
+              {summary.sleep.sessions.map((session) => (
+                <div key={session.id} className="flex items-center justify-between gap-3 text-sm text-muted">
+                  <span>{formatTimestamp(session.bedtime_at, summary.timezone)}</span>
+                  <span className="h-1.5 flex-1 rounded-full bg-accent" />
+                  <span>{formatTimestamp(session.wake_at, summary.timezone)}</span>
+                </div>
+              ))}
+            </div>
+          ) : summary.sleep.status === "recorded" ? (
             <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
               <span>{formatTimestamp(summary.sleep.bedtime_at, summary.timezone)}</span>
               <span className="h-1.5 flex-1 rounded-full bg-accent" />

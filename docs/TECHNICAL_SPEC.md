@@ -198,6 +198,7 @@ created_at
 updated_at
 Sleep duration is calculated from timestamps rather than stored independently.
 Saving a bedtime check-in writes `phone_off` as true.
+More than one sleep record may share the same `sleep_date` when separate sleep periods begin on that date.
 6.6 morning_workouts
 Proposed fields:
 id

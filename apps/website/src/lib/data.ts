@@ -40,6 +40,13 @@ export type DailySummary = {
     phone_off?: boolean | null;
     duration_minutes?: number | null;
     complete?: boolean;
+    sessions?: {
+      id: string;
+      bedtime_at: string | null;
+      wake_at: string | null;
+      duration_minutes: number | null;
+      complete: boolean;
+    }[];
   };
   morning_workout: {
     status: string;

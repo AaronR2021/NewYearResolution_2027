@@ -10,6 +10,7 @@ import { ActivitySection } from '@/components/dashboard/activity-section';
 import { DateBar } from '@/components/dashboard/date-bar';
 import { GymSection } from '@/components/dashboard/gym-section';
 import { HabitsSection } from '@/components/dashboard/habits-section';
+import { SectionJump, type DashboardSectionId } from '@/components/dashboard/section-jump';
 import { SleepSection } from '@/components/dashboard/sleep-section';
 import { WorkoutSection } from '@/components/dashboard/workout-section';
 import { ThemedText } from '@/components/themed-text';
@@ -42,7 +43,10 @@ export default function HomeScreen() {
   const userId = session?.user.id;
   const today = useMemo(() => localDateInTimeZone(new Date(), timeZone), [timeZone]);
   const [activityDate, setActivityDate] = useState(today);
+  const [sectionFilter, setSectionFilter] = useState<DashboardSectionId>('all');
   const greeting = useMemo(() => greetingFor(timeZone), [timeZone]);
+  const showSection = (section: DashboardSectionId) =>
+    sectionFilter === 'all' || sectionFilter === section;
 
   if (!userId) {
     return (
@@ -78,13 +82,20 @@ export default function HomeScreen() {
           </View>
 
           <DateBar value={activityDate} today={today} timeZone={timeZone} onChange={setActivityDate} />
+          <SectionJump value={sectionFilter} onChange={setSectionFilter} />
 
-          <SleepSection userId={userId} timeZone={timeZone} />
-          <WorkoutSection userId={userId} activityDate={activityDate} />
-          <HabitsSection userId={userId} activityDate={activityDate} />
-          <GymSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
-          <ActivitySection userId={userId} workstream="career" activityDate={activityDate} timeZone={timeZone} />
-          <ActivitySection userId={userId} workstream="startup" activityDate={activityDate} timeZone={timeZone} />
+          {showSection('sleep') ? <SleepSection userId={userId} timeZone={timeZone} /> : null}
+          {showSection('workout') ? <WorkoutSection userId={userId} activityDate={activityDate} /> : null}
+          {showSection('habits') ? <HabitsSection userId={userId} activityDate={activityDate} /> : null}
+          {showSection('gym') ? (
+            <GymSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
+          ) : null}
+          {showSection('career') ? (
+            <ActivitySection userId={userId} workstream="career" activityDate={activityDate} timeZone={timeZone} />
+          ) : null}
+          {showSection('startup') ? (
+            <ActivitySection userId={userId} workstream="startup" activityDate={activityDate} timeZone={timeZone} />
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
