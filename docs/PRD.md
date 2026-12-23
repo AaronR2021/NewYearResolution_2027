@@ -84,9 +84,11 @@ Publish reports only after manual approval.
 
 5.1 Main Dashboard
 
-The main dashboard contains six sections:
+The main dashboard contains these sections:
 
 Sleep.
+
+Breaks.
 
 Morning workout.
 
@@ -102,7 +104,7 @@ The dashboard should be scrollable, modular and easy to use.
 
 5.2 Sleep Tracking
 
-The owner can independently record:
+The owner can record:
 
 Bedtime.
 Wake-up time.
@@ -112,12 +114,24 @@ Saving a bedtime check-in records the phone as switched off.
 Requirements:
 
 Bedtime and wake-up are separate check-ins.
+Wake-up can be recorded only after bedtime.
+A wake-up without bedtime is not stored.
 No mandatory timer or checkout workflow.
 Each check-in records the current time when the button is tapped.
 The Sleep screen does not show editable bedtime or wake-up fields.
+The Sleep card shows only the total sleep duration for the selected day.
 Calculate sleep duration automatically when both timestamps exist.
 Associate the sleep record with the date on which sleep began.
-Show incomplete records when one timestamp is missing.
+Show incomplete records when wake-up is missing.
+More than one sleep period may begin on the same date. Daily totals add those periods together.
+
+5.2.1 Break Tracking
+
+The owner can tap Start Break and End Break.
+Each tap records the current time.
+Break duration is calculated from those timestamps.
+An optional reason may be saved with the break.
+A new break cannot start until the current break has ended.
 
 5.3 Morning Workout
 
@@ -393,6 +407,8 @@ Monthly average sleep.
 Yearly weighted average sleep.
 
 Only complete bedtime/wake-up pairs count towards averages.
+On the website, a day's rest is the full duration of every complete sleep that ended on that local date.
+Continuous sleep that began the previous day and ended today counts entirely toward today.
 
 Work
 

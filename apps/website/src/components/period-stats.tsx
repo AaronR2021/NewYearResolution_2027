@@ -28,7 +28,7 @@ export function PeriodStats({ summary }: { summary: PeriodSummary }) {
           value={sleepRecorded ? formatMinutes(summary.sleep_average_minutes) : "—"}
           detail={
             sleepRecorded
-              ? `${summary.sleep_nights} of ${days} nights`
+              ? `Average of ${summary.sleep_nights} recorded ${summary.sleep_nights === 1 ? "day" : "days"}`
               : "Not recorded"
           }
           ratio={sleepRecorded ? summary.sleep_nights / days : null}

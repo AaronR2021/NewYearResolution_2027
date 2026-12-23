@@ -1,12 +1,13 @@
 import { localDateInTimeZone } from '@lifeos/shared-utils';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppBranding, AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { ActivitySection } from '@/components/dashboard/activity-section';
+import { BreakSection } from '@/components/dashboard/break-section';
 import { DateBar } from '@/components/dashboard/date-bar';
 import { GymSection } from '@/components/dashboard/gym-section';
 import { HabitsSection } from '@/components/dashboard/habits-section';
@@ -61,42 +62,56 @@ export default function HomeScreen() {
   return (
     <ThemedView style={styles.screen}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <Image source={photos.today} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <View style={styles.heroScrim} />
-            <View style={styles.header}>
-              <AppBranding.LogoPrimary width={132} height={46} />
-              <Pressable onPress={() => void signOut()} style={styles.signOut}>
-                <AppIcons.Profile size={20} color={colors.primaryLight} />
-                <ThemedText type="small">Sign out</ThemedText>
-              </Pressable>
+        <KeyboardAvoidingView
+          style={styles.safeArea}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets>
+            <View style={styles.hero}>
+              <Image source={photos.today} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <View style={styles.heroScrim} />
+              <View style={styles.header}>
+                <AppBranding.LogoPrimary width={132} height={46} />
+                <Pressable onPress={() => void signOut()} style={styles.signOut}>
+                  <AppIcons.Profile size={20} color={colors.primaryLight} />
+                  <ThemedText type="small">Sign out</ThemedText>
+                </Pressable>
+              </View>
+              <View style={styles.heroCopy}>
+                <ThemedText type="small" themeColor="lavender">
+                  {greeting}
+                </ThemedText>
+                <ThemedText type="subtitle">Today</ThemedText>
+                <ThemedText themeColor="textSecondary">Record the day while it is still yours.</ThemedText>
+              </View>
             </View>
-            <View style={styles.heroCopy}>
-              <ThemedText type="small" themeColor="lavender">
-                {greeting}
-              </ThemedText>
-              <ThemedText type="subtitle">Today</ThemedText>
-              <ThemedText themeColor="textSecondary">Record the day while it is still yours.</ThemedText>
-            </View>
-          </View>
 
-          <DateBar value={activityDate} today={today} timeZone={timeZone} onChange={setActivityDate} />
-          <SectionJump value={sectionFilter} onChange={setSectionFilter} />
+            <DateBar value={activityDate} today={today} timeZone={timeZone} onChange={setActivityDate} />
+            <SectionJump value={sectionFilter} onChange={setSectionFilter} />
 
-          {showSection('sleep') ? <SleepSection userId={userId} timeZone={timeZone} /> : null}
-          {showSection('workout') ? <WorkoutSection userId={userId} activityDate={activityDate} /> : null}
-          {showSection('habits') ? <HabitsSection userId={userId} activityDate={activityDate} /> : null}
-          {showSection('gym') ? (
-            <GymSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
-          ) : null}
-          {showSection('career') ? (
-            <ActivitySection userId={userId} workstream="career" activityDate={activityDate} timeZone={timeZone} />
-          ) : null}
-          {showSection('startup') ? (
-            <ActivitySection userId={userId} workstream="startup" activityDate={activityDate} timeZone={timeZone} />
-          ) : null}
-        </ScrollView>
+            {showSection('sleep') ? (
+              <SleepSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
+            ) : null}
+            {showSection('break') ? (
+              <BreakSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
+            ) : null}
+            {showSection('workout') ? <WorkoutSection userId={userId} activityDate={activityDate} /> : null}
+            {showSection('habits') ? <HabitsSection userId={userId} activityDate={activityDate} /> : null}
+            {showSection('gym') ? (
+              <GymSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
+            ) : null}
+            {showSection('career') ? (
+              <ActivitySection userId={userId} workstream="career" activityDate={activityDate} timeZone={timeZone} />
+            ) : null}
+            {showSection('startup') ? (
+              <ActivitySection userId={userId} workstream="startup" activityDate={activityDate} timeZone={timeZone} />
+            ) : null}
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -114,7 +129,7 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xxl + 160,
     gap: spacing.md,
   },
   hero: {

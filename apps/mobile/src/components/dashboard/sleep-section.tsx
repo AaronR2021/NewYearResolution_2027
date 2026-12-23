@@ -1,10 +1,5 @@
 import type { SleepLog } from '@lifeos/shared-types';
-import {
-  formatSleepDuration,
-  formatZonedDateTime,
-  localDateInTimeZone,
-  sleepDurationMinutes,
-} from '@lifeos/shared-utils';
+import { formatSleepDuration, sleepDurationMinutes } from '@lifeos/shared-utils';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -13,40 +8,51 @@ import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
-import {
-  findOpenSleepLog,
-  listSleepLogs,
-  saveBedtimeCheckIn,
-  saveWakeCheckIn,
-} from '@/lib/sleep';
+import { getOpenSleepLog, listSleepLogsForDate, saveBedtimeCheckIn, saveWakeCheckIn } from '@/lib/sleep';
 
 type SleepSectionProps = {
   userId: string;
   timeZone: string;
+  activityDate: string;
 };
 
-export function SleepSection({ userId, timeZone }: SleepSectionProps) {
+export function SleepSection({ userId, timeZone, activityDate }: SleepSectionProps) {
   const [logs, setLogs] = useState<SleepLog[]>([]);
+  const [openLog, setOpenLog] = useState<SleepLog | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
-  const today = localDateInTimeZone(new Date(), timeZone);
-  const openLog = useMemo(() => findOpenSleepLog(logs), [logs]);
-  const latest = openLog ?? logs[0] ?? null;
-  const duration = latest ? sleepDurationMinutes(latest.bedtime_at, latest.wake_at) : null;
+  const totalMinutes = useMemo(() => {
+    const complete = logs
+      .map((log) => sleepDurationMinutes(log.bedtime_at, log.wake_at))
+      .filter((minutes): minutes is number => minutes !== null);
+    if (complete.length === 0) {
+      return null;
+    }
+    return complete.reduce((sum, minutes) => sum + minutes, 0);
+  }, [logs]);
 
   const refresh = useCallback(async () => {
-    setLogs(await listSleepLogs(userId));
-  }, [userId]);
+    const [nextLogs, nextOpen] = await Promise.all([
+      listSleepLogsForDate(userId, activityDate),
+      getOpenSleepLog(userId),
+    ]);
+    setLogs(nextLogs);
+    setOpenLog(nextOpen);
+  }, [activityDate, userId]);
 
   useEffect(() => {
     let isMounted = true;
 
     const load = async () => {
       try {
-        const nextLogs = await listSleepLogs(userId);
+        const [nextLogs, nextOpen] = await Promise.all([
+          listSleepLogsForDate(userId, activityDate),
+          getOpenSleepLog(userId),
+        ]);
         if (isMounted) {
           setLogs(nextLogs);
+          setOpenLog(nextOpen);
         }
       } catch (caught) {
         if (isMounted) {
@@ -60,7 +66,7 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
     return () => {
       isMounted = false;
     };
-  }, [userId]);
+  }, [activityDate, userId]);
 
   const onGoodNight = async () => {
     if (openLog) {
@@ -87,7 +93,10 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
   };
 
   const onWokeUp = async () => {
-    const wakeAt = new Date().toISOString();
+    if (!openLog) {
+      setError('Record bedtime before wake-up.');
+      return;
+    }
 
     setIsSaving(true);
     setError(null);
@@ -95,8 +104,7 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
     try {
       await saveWakeCheckIn({
         userId,
-        wakeAt,
-        sleepDate: openLog?.sleep_date ?? today,
+        wakeAt: new Date().toISOString(),
         openLog,
       });
       await refresh();
@@ -112,11 +120,11 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
     <SectionCard
       title="Sleep"
       subtitle={
-        duration !== null
-          ? formatSleepDuration(duration)
+        totalMinutes !== null
+          ? formatSleepDuration(totalMinutes)
           : openLog
             ? 'Bedtime saved. Tap Woke up when you rise.'
-            : 'One tap saves the current time. A later sleep the same day starts a new record.'
+            : 'Total sleep for this day.'
       }
       icon={<AppIcons.ActivitiesSleep size={22} color={colors.primaryLight} />}
       image={photos.sleep}>
@@ -130,34 +138,12 @@ export function SleepSection({ userId, timeZone }: SleepSectionProps) {
         </Pressable>
         <Pressable
           onPress={() => void onWokeUp()}
-          disabled={isSaving}
-          style={[styles.action, styles.secondary, isSaving && styles.disabled]}>
+          disabled={isSaving || !openLog}
+          style={[styles.action, styles.secondary, (isSaving || !openLog) && styles.disabled]}>
           <AppIcons.ProgressSleep size={18} color={colors.primaryLight} />
           <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'Woke up'}</ThemedText>
         </Pressable>
       </View>
-      {latest ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          Bedtime {formatZonedDateTime(latest.bedtime_at, timeZone)} · Wake-up{' '}
-          {formatZonedDateTime(latest.wake_at, timeZone)}
-        </ThemedText>
-      ) : null}
-      {logs.slice(0, 6).map((log) => {
-        const nightDuration = sleepDurationMinutes(log.bedtime_at, log.wake_at);
-        return (
-          <View key={log.id} style={styles.nightRow}>
-            <View style={styles.nightCopy}>
-              <ThemedText type="smallBold">{log.sleep_date}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {formatZonedDateTime(log.bedtime_at, timeZone)}
-              </ThemedText>
-            </View>
-            <ThemedText type="small" themeColor="textSecondary">
-              {nightDuration === null ? 'Incomplete' : formatSleepDuration(nightDuration)}
-            </ThemedText>
-          </View>
-        );
-      })}
       {savedMessage ? (
         <ThemedText type="small" themeColor="lavender">
           {savedMessage}
@@ -197,15 +183,5 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.7,
-  },
-  nightRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  nightCopy: {
-    flex: 1,
-    gap: 2,
   },
 });

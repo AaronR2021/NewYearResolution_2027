@@ -26,6 +26,7 @@ import {
   formatMinutes,
   formatStatus,
   formatTimestamp,
+  formatWorkHoursDetail,
 } from "@/lib/format";
 import { localDateInTimeZone } from "@lifeos/shared-utils";
 
@@ -55,6 +56,7 @@ function workPoint(day: DailySummary): StackedPoint {
     career: day.career_minutes,
     startup: day.startup_minutes,
     href: `/journey?view=daily&date=${day.date}`,
+    detail: formatWorkHoursDetail(formatLocalDate(day.date), day.career_minutes, day.startup_minutes),
   };
 }
 
@@ -92,15 +94,41 @@ export function DailyView({
                 <div key={session.id} className="flex items-center justify-between gap-3 text-sm text-muted">
                   <span>{formatTimestamp(session.bedtime_at, summary.timezone)}</span>
                   <span className="h-1.5 flex-1 rounded-full bg-accent" />
-                  <span>{formatTimestamp(session.wake_at, summary.timezone)}</span>
+                  <span>
+                    {session.complete
+                      ? `${formatTimestamp(session.wake_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
+                      : "In progress"}
+                  </span>
                 </div>
               ))}
             </div>
-          ) : summary.sleep.status === "recorded" ? (
-            <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
-              <span>{formatTimestamp(summary.sleep.bedtime_at, summary.timezone)}</span>
-              <span className="h-1.5 flex-1 rounded-full bg-accent" />
-              <span>{formatTimestamp(summary.sleep.wake_at, summary.timezone)}</span>
+          ) : null}
+        </Card>
+
+        <Card>
+          <CardTitle icon={assets.icons.duration}>Breaks</CardTitle>
+          <p className="mt-4 text-3xl font-semibold tracking-tight">
+            {summary.breaks?.status === "recorded" && summary.breaks.duration_minutes
+              ? formatMinutes(summary.breaks.duration_minutes)
+              : summary.breaks?.status === "recorded"
+                ? "In progress"
+                : "Not recorded"}
+          </p>
+          {summary.breaks?.sessions && summary.breaks.sessions.length > 0 ? (
+            <div className="mt-4 flex flex-col gap-3">
+              {summary.breaks.sessions.map((session) => (
+                <div key={session.id} className="flex flex-col gap-1 text-sm text-muted">
+                  <div className="flex items-center justify-between gap-3">
+                    <span>{formatTimestamp(session.started_at, summary.timezone)}</span>
+                    <span>
+                      {session.complete
+                        ? `${formatTimestamp(session.ended_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
+                        : "In progress"}
+                    </span>
+                  </div>
+                  {session.reason ? <span>{session.reason}</span> : null}
+                </div>
+              ))}
             </div>
           ) : null}
         </Card>
@@ -445,6 +473,11 @@ export function YearlyView({
             career: month.career_minutes,
             startup: month.startup_minutes,
             href: `/journey?view=monthly&year=${year}&month=${index + 1}`,
+            detail: formatWorkHoursDetail(
+              monthLabel(year, index + 1),
+              month.career_minutes,
+              month.startup_minutes,
+            ),
           }))}
         />
       </div>

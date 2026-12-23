@@ -48,6 +48,18 @@ export type DailySummary = {
       complete: boolean;
     }[];
   };
+  breaks?: {
+    status: string;
+    duration_minutes?: number | null;
+    sessions?: {
+      id: string;
+      started_at: string;
+      ended_at: string | null;
+      reason: string | null;
+      duration_minutes: number | null;
+      complete: boolean;
+    }[];
+  };
   morning_workout: {
     status: string;
     activity_description?: string | null;

@@ -14,6 +14,14 @@ export function formatHoursFromMinutes(value: number | null | undefined): string
   return `${(value / 60).toFixed(1)}h`;
 }
 
+export function formatWorkHoursDetail(
+  periodLabel: string,
+  careerMinutes: number,
+  startupMinutes: number,
+): string {
+  return `${periodLabel} · Career ${formatHoursFromMinutes(careerMinutes)} · Startup ${formatHoursFromMinutes(startupMinutes)}`;
+}
+
 export function formatConsistency(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return "Not recorded";

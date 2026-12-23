@@ -20,6 +20,7 @@ import {
   uploadProgressPhoto,
   type GymAttendanceStatus,
 } from '@/lib/gym';
+import { digitsOnly } from '@/lib/numeric';
 
 const ATTENDANCE_OPTIONS: { value: GymAttendanceStatus; label: string }[] = [
   { value: 'attended', label: 'Attended' },
@@ -178,8 +179,9 @@ export function GymSection({ userId, timeZone, activityDate }: GymSectionProps) 
       <View style={styles.saveRow}>
         <TextInput
           value={durationMinutes}
-          onChangeText={setDurationMinutes}
+          onChangeText={(value) => setDurationMinutes(digitsOnly(value))}
           keyboardType="number-pad"
+          inputMode="numeric"
           placeholder="Optional minutes"
           placeholderTextColor={colors.textMuted}
           editable={status !== 'not_recorded' && !isSaving}

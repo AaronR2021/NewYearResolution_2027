@@ -9,6 +9,15 @@ export type SleepLog = {
   wake_at: string | null;
 };
 
+export type BreakLog = {
+  id: string;
+  user_id: string;
+  break_date: string;
+  started_at: string;
+  ended_at: string | null;
+  reason: string | null;
+};
+
 export type MorningWorkout = {
   id: string;
   user_id: string;

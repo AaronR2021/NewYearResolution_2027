@@ -44,6 +44,8 @@ Main dashboard sections:
 
 Sleep.
 
+Breaks.
+
 Morning workout.
 
 Startup activities.

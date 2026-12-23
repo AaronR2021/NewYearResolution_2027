@@ -51,3 +51,8 @@
 - Cleared the hosted test records so tracking can start fresh. Sleep, morning workout, habit logs, activities, the activity preset, and the progress photo were removed. The owner sign-in, profile, and four starter habits were kept.
 - Updated the mobile Today dashboard so each section uses the same save action, clears its text fields after a successful save, and can be opened from a horizontal section filter under Jump to date. Career and startup rows keep the duration visible when the title is long.
 - Allowed more than one sleep record on the same date, so a 1:00 bedtime and a later sleep that starts the same morning are both kept. Daily sleep totals now add those sessions together.
+- Added Start Break and End Break tracking with an optional reason, moved the date picker onto the selected-date control, kept minutes fields numeric, and kept dashboard inputs visible above the keyboard.
+- Required bedtime before wake-up, removed wake-only sleep rows, limited the Sleep card to the selected day's total duration, and listed each sleep session on the website so daily totals are not shown against a first-bedtime to last-wake span. Average sleep remains the mean of each recorded day's complete sleep total.
+- Website daily sleep now adds every complete portion that falls on the same local calendar day. A session that crosses midnight is split at midnight and counted on each date it covers.
+- Removed the 57-minute sleep record from 22 Dec. Website daily rest now counts the full continuous sleep on the local wake-up date, including overnight sleep that began the previous day.
+- Website Work hours charts now show career and startup hours for the hovered day or month, instead of only the date label.

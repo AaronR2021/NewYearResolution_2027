@@ -22,7 +22,7 @@ import {
   type PublishedReport,
 } from "@/lib/data";
 import { formatLocalDate, monthLabel, reportMonthSlug } from "@/lib/dates";
-import { formatMinutes, formatNotRecorded } from "@/lib/format";
+import { formatMinutes, formatNotRecorded, formatWorkHoursDetail } from "@/lib/format";
 import { localDateInTimeZone } from "@lifeos/shared-utils";
 
 const periods = [
@@ -269,6 +269,7 @@ function workPoint(day: DailySummary): StackedPoint {
     career: day.career_minutes,
     startup: day.startup_minutes,
     href: `/journey?view=daily&date=${day.date}`,
+    detail: formatWorkHoursDetail(formatLocalDate(day.date), day.career_minutes, day.startup_minutes),
   };
 }
 
@@ -302,5 +303,10 @@ function monthWorkPoint(
     career: month.career_minutes,
     startup: month.startup_minutes,
     href: `/journey?view=monthly&year=${year}&month=${monthNumber}`,
+    detail: formatWorkHoursDetail(
+      monthLabel(Number(year), monthNumber),
+      month.career_minutes,
+      month.startup_minutes,
+    ),
   };
 }

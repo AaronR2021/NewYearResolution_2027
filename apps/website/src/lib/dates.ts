@@ -55,6 +55,7 @@ export function weekdayIndex(localDate: string): number {
 
 export function hasDailyRecord(day: {
   sleep: { status: string };
+  breaks?: { status: string };
   morning_workout: { status: string };
   gym: { status: string };
   habits: { status: string }[];
@@ -62,6 +63,7 @@ export function hasDailyRecord(day: {
 }): boolean {
   return (
     day.sleep.status !== "not_recorded" ||
+    day.breaks?.status === "recorded" ||
     day.morning_workout.status !== "not_recorded" ||
     day.gym.status !== "not_recorded" ||
     day.habits.some((habit) => habit.status !== "not_recorded") ||

@@ -11,14 +11,13 @@ function assertWakeAfterBedtime(bedtimeAt: string | null, wakeAt: string | null)
   }
 }
 
-export async function listSleepLogs(userId: string): Promise<SleepLog[]> {
+export async function listSleepLogsForDate(userId: string, sleepDate: string): Promise<SleepLog[]> {
   const { data, error } = await supabase
     .from('sleep_logs')
     .select(SLEEP_COLUMNS)
     .eq('user_id', userId)
-    .order('sleep_date', { ascending: false })
-    .order('bedtime_at', { ascending: false, nullsFirst: false })
-    .limit(20);
+    .eq('sleep_date', sleepDate)
+    .order('bedtime_at', { ascending: true });
 
   if (error) {
     throw error;
@@ -77,35 +76,21 @@ export async function saveBedtimeCheckIn(input: {
 export async function saveWakeCheckIn(input: {
   userId: string;
   wakeAt: string;
-  sleepDate: string;
   openLog?: SleepLog | null;
 }): Promise<SleepLog> {
   const target = input.openLog ?? (await getOpenSleepLog(input.userId));
 
-  if (target) {
-    assertWakeAfterBedtime(target.bedtime_at, input.wakeAt);
-
-    const { data, error } = await supabase
-      .from('sleep_logs')
-      .update({ wake_at: input.wakeAt })
-      .eq('id', target.id)
-      .eq('user_id', input.userId)
-      .select(SLEEP_COLUMNS)
-      .single();
-
-    if (error || !data) {
-      throw error ?? new Error('Could not save wake-up.');
-    }
-    return data;
+  if (!target) {
+    throw new Error('Record bedtime before wake-up.');
   }
+
+  assertWakeAfterBedtime(target.bedtime_at, input.wakeAt);
 
   const { data, error } = await supabase
     .from('sleep_logs')
-    .insert({
-      user_id: input.userId,
-      sleep_date: input.sleepDate,
-      wake_at: input.wakeAt,
-    })
+    .update({ wake_at: input.wakeAt })
+    .eq('id', target.id)
+    .eq('user_id', input.userId)
     .select(SLEEP_COLUMNS)
     .single();
 
@@ -114,16 +99,4 @@ export async function saveWakeCheckIn(input: {
   }
 
   return data;
-}
-
-export function findOpenSleepLog(logs: SleepLog[], wakeAt?: string): SleepLog | null {
-  const openLogs = logs
-    .filter((log) => log.bedtime_at && !log.wake_at)
-    .sort((left, right) => Date.parse(right.bedtime_at ?? '') - Date.parse(left.bedtime_at ?? ''));
-
-  if (!wakeAt) {
-    return openLogs[0] ?? null;
-  }
-
-  return openLogs.find((log) => Date.parse(wakeAt) > Date.parse(log.bedtime_at ?? '')) ?? null;
 }

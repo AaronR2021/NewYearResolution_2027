@@ -15,6 +15,7 @@ export type StackedPoint = {
   career: number;
   startup: number;
   href?: string;
+  detail?: string;
 };
 
 const RING = 2 * Math.PI * 34;
@@ -222,7 +223,7 @@ export function StackedBarChart({
         </p>
       </div>
       <div className="mt-5 flex h-44 items-end gap-1" role="img" aria-label={title}>
-        {points.map((point) => {
+        {points.map((point, index) => {
           const total = point.career + point.startup;
           const height = total === 0 ? 4 : Math.max(8, (total / max) * 100);
           const careerShare = total > 0 ? (point.career / total) * 100 : 0;
@@ -233,17 +234,36 @@ export function StackedBarChart({
             </span>
           );
 
+          const hoverText =
+            point.detail ??
+            `${point.label} · Career ${(point.career / 60).toFixed(1)}h · Startup ${(point.startup / 60).toFixed(1)}h`;
+          const tooltipAlign =
+            index < 3
+              ? "left-0"
+              : index > points.length - 4
+                ? "right-0"
+                : "left-1/2 -translate-x-1/2";
+
           return (
-            <div key={point.key} className="flex h-full min-w-0 flex-1 items-end">
+            <div key={point.key} className="group relative flex h-full min-w-0 flex-1 items-end">
               {point.href ? (
-                <Link href={point.href} className="flex h-full w-full items-end" title={point.label}>
+                <Link
+                  href={point.href}
+                  className="flex h-full w-full items-end"
+                  aria-label={hoverText}
+                >
                   {column}
                 </Link>
               ) : (
-                <span className="flex h-full w-full items-end" title={point.label}>
+                <span className="flex h-full w-full items-end" aria-label={hoverText}>
                   {column}
                 </span>
               )}
+              <span
+                className={`pointer-events-none absolute bottom-full z-20 mb-2 hidden w-max max-w-64 rounded-lg border border-border bg-background px-2 py-1 text-center text-[11px] leading-4 text-foreground shadow-lg group-hover:block group-focus-within:block ${tooltipAlign}`}
+              >
+                {hoverText}
+              </span>
             </div>
           );
         })}

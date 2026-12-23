@@ -198,7 +198,24 @@ created_at
 updated_at
 Sleep duration is calculated from timestamps rather than stored independently.
 Saving a bedtime check-in writes `phone_off` as true.
+`bedtime_at` is required. Wake-up is stored only on a sleep record that already has a bedtime.
 More than one sleep record may share the same `sleep_date` when separate sleep periods begin on that date.
+Stored `sleep_date` remains the date on which sleep began.
+Website daily and average sleep attribute each complete session to the local wake-up date and keep the full continuous duration.
+
+6.5.1 breaks
+Fields:
+id
+user_id
+break_date
+started_at
+ended_at
+reason
+created_at
+updated_at
+Break duration is calculated from `started_at` and `ended_at`.
+`reason` is optional.
+Only one open break may exist at a time.
 6.6 morning_workouts
 Proposed fields:
 id

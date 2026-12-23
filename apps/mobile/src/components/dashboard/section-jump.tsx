@@ -6,6 +6,7 @@ import { colors, radii, spacing } from '@/constants/tokens';
 export const DASHBOARD_SECTIONS = [
   { id: 'all', label: 'All' },
   { id: 'sleep', label: 'Sleep' },
+  { id: 'break', label: 'Break' },
   { id: 'workout', label: 'Workout' },
   { id: 'habits', label: 'Habits' },
   { id: 'gym', label: 'Gym' },

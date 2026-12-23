@@ -9,6 +9,7 @@ import { SectionCard } from '@/components/dashboard/section-card';
 import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
+import { digitsOnly } from '@/lib/numeric';
 import {
   ActivityOverlapError,
   deletePreset,
@@ -198,8 +199,9 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
       <View style={styles.inlineRow}>
         <TextInput
           value={durationMinutes}
-          onChangeText={setDurationMinutes}
+          onChangeText={(value) => setDurationMinutes(digitsOnly(value))}
           keyboardType="number-pad"
+          inputMode="numeric"
           placeholder="Minutes"
           placeholderTextColor={colors.textMuted}
           style={[styles.input, styles.minutes]}
