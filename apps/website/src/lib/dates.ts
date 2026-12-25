@@ -56,17 +56,21 @@ export function weekdayIndex(localDate: string): number {
 export function hasDailyRecord(day: {
   sleep: { status: string };
   breaks?: { status: string };
+  morning_routine?: { status: string };
   morning_workout: { status: string };
+  upskill?: { status: string };
+  startup_time?: { status: string };
   gym: { status: string };
-  habits: { status: string }[];
   activities: unknown[];
 }): boolean {
   return (
     day.sleep.status !== "not_recorded" ||
     day.breaks?.status === "recorded" ||
-    day.morning_workout.status !== "not_recorded" ||
+    (day.morning_routine?.status !== undefined && day.morning_routine.status !== "not_recorded") ||
+    day.morning_workout.status === "completed" ||
+    (day.upskill?.status !== undefined && day.upskill.status !== "not_recorded") ||
+    day.startup_time?.status === "recorded" ||
     day.gym.status !== "not_recorded" ||
-    day.habits.some((habit) => habit.status !== "not_recorded") ||
     day.activities.length > 0
   );
 }

@@ -1,21 +1,18 @@
-import type { RecordStatus } from '@lifeos/shared-types';
+import type { MorningWorkout } from '@lifeos/shared-types';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
-import { StatusPills } from '@/components/dashboard/status-pills';
 import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
-import { getMorningWorkout, saveMorningWorkout, workoutStatus } from '@/lib/morning-workout';
-
-const STATUS_OPTIONS: { value: RecordStatus; label: string }[] = [
-  { value: 'completed', label: 'Done' },
-  { value: 'not_completed', label: 'Missed' },
-  { value: 'not_recorded', label: 'Clear' },
-];
+import {
+  deleteMorningWorkout,
+  listMorningWorkoutsForDate,
+  saveMorningWorkout,
+} from '@/lib/morning-workout';
 
 type WorkoutSectionProps = {
   userId: string;
@@ -23,18 +20,15 @@ type WorkoutSectionProps = {
 };
 
 export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
-  const [status, setStatus] = useState<RecordStatus>('not_recorded');
+  const [workouts, setWorkouts] = useState<MorningWorkout[]>([]);
   const [description, setDescription] = useState('');
-  const [savedDescription, setSavedDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const workout = await getMorningWorkout(userId, activityDate);
-    setStatus(workoutStatus(workout));
-    setDescription('');
-    setSavedDescription(workout?.activity_description ?? '');
+  const refresh = useCallback(async () => {
+    const nextWorkouts = await listMorningWorkoutsForDate(userId, activityDate);
+    setWorkouts(nextWorkouts);
   }, [activityDate, userId]);
 
   useEffect(() => {
@@ -42,16 +36,16 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
 
     const loadWorkout = async () => {
       try {
-        const workout = await getMorningWorkout(userId, activityDate);
+        const nextWorkouts = await listMorningWorkoutsForDate(userId, activityDate);
         if (isMounted) {
-          setStatus(workoutStatus(workout));
+          setWorkouts(nextWorkouts);
           setDescription('');
-          setSavedDescription(workout?.activity_description ?? '');
           setSavedMessage(null);
+          setError(null);
         }
       } catch (caught) {
         if (isMounted) {
-          setError(caught instanceof Error ? caught.message : 'Could not load the morning workout.');
+          setError(caught instanceof Error ? caught.message : 'Could not load the home workout.');
         }
       }
     };
@@ -63,26 +57,36 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
     };
   }, [activityDate, userId]);
 
-  const persist = async (nextStatus: RecordStatus, nextDescription = description) => {
-    setStatus(nextStatus);
+  const persist = async () => {
     setIsSaving(true);
     setError(null);
     setSavedMessage(null);
     try {
-      const descriptionToSave =
-        nextStatus === 'not_recorded' ? '' : nextDescription.trim() || savedDescription;
       await saveMorningWorkout({
         userId,
         activityDate,
-        status: nextStatus,
-        description: descriptionToSave,
+        description,
       });
       setDescription('');
-      setSavedDescription(descriptionToSave);
-      setSavedMessage(nextStatus === 'not_recorded' ? 'Workout cleared.' : 'Workout saved.');
+      await refresh();
+      setSavedMessage('Home workout saved.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save the morning workout.');
-      await load();
+      setError(caught instanceof Error ? caught.message : 'Could not save the home workout.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const removeWorkout = async (workoutId: string) => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await deleteMorningWorkout(userId, workoutId);
+      await refresh();
+      setSavedMessage('Home workout removed.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not remove the home workout.');
     } finally {
       setIsSaving(false);
     }
@@ -90,35 +94,42 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
 
   return (
     <SectionCard
-      title="Morning workout"
-      subtitle="Separate from gym."
+      title="Home workout"
+      subtitle="Separate from gym. You can log more than one."
       icon={<AppIcons.MorningWorkout size={22} color={colors.primaryLight} />}
       image={photos.workout}>
-      <StatusPills
-        options={STATUS_OPTIONS}
-        value={status}
-        disabled={isSaving}
-        onChange={(nextStatus) => void persist(nextStatus)}
-      />
-      {savedDescription ? (
+      {workouts.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Saved: {savedDescription}
+          Missed
         </ThemedText>
-      ) : null}
+      ) : (
+        workouts.map((workout) => (
+          <View key={workout.id} style={styles.workoutRow}>
+            <ThemedText type="smallBold" style={styles.workoutText}>
+              {workout.activity_description?.trim() || 'Logged'}
+            </ThemedText>
+            <Pressable disabled={isSaving} onPress={() => void removeWorkout(workout.id)}>
+              <ThemedText type="small" themeColor="lavender">
+                Delete
+              </ThemedText>
+            </Pressable>
+          </View>
+        ))
+      )}
       <View style={styles.saveRow}>
         <TextInput
           value={description}
           onChangeText={setDescription}
-          placeholder="Optional description"
+          placeholder="Description"
           placeholderTextColor={colors.textMuted}
-          editable={status !== 'not_recorded' && !isSaving}
+          editable={!isSaving}
           style={[styles.input, styles.flex]}
         />
         <SubmitButton
-          label="Save"
+          label={workouts.length > 0 ? 'Log another' : 'Log'}
           saving={isSaving}
-          disabled={status === 'not_recorded' || !description.trim()}
-          onPress={() => void persist(status, description)}
+          disabled={!description.trim()}
+          onPress={() => void persist()}
         />
       </View>
       {savedMessage ? (
@@ -154,5 +165,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: 16,
+  },
+  workoutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  workoutText: {
+    flex: 1,
+    minWidth: 0,
   },
 });

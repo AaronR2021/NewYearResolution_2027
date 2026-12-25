@@ -44,17 +44,21 @@ Main dashboard sections:
 
 Sleep.
 
+Morning Routine.
+
 Breaks.
 
-Morning workout.
+Home workout.
 
 Startup activities.
 
 Career development.
 
-Daily habits.
+Upskill everyday.
 
 Gym progress.
+
+Journey.
 
 4.2 Public Website
 The website is completely public.
@@ -64,9 +68,9 @@ Daily activity history.
 Sleep history.
 Career and Startup activities.
 Gym attendance and progress photos.
-Habit tracking.
 Weekly, monthly and yearly analytics.
 Published monthly PDF reports.
+Journey YouTube timeline.
 4.3 Reporting Agent
 A monthly reporting agent:
 Runs on the last calendar day of each month.
@@ -85,15 +89,35 @@ Saving a bedtime check-in records the phone as switched off.
 Sleep duration is calculated automatically when both timestamps exist.
 Attribute a sleep record to the date on which the sleep period began.
 Missing timestamps must not be interpreted as zero sleep.
-Morning Workout
-Track completed, not completed or not recorded.
-Allow an optional activity description.
-Keep morning workouts separate from gym attendance.
+Morning Routine
+The morning routine starts automatically when wake-up is recorded.
+The app shows the checklist: brush teeth and freshen up, drink warm tea with ginger, and bath.
+The owner marks tasks with checkboxes and taps a button when the morning routine is over.
+The routine stores a start time and end time.
+The public website shows only the time spent and total_done/total_tasks.
+Home Workout
+Logging a home workout means it was done.
+A date with no home workout logs is missed.
+A description is required.
+Allow more than one home workout on the same date.
+Keep home workouts separate from gym attendance.
+Upskill Everyday
+Each day assigns three tasks.
+The first task is always one interview question.
+The remaining two tasks rotate from guestimate, root cause analysis, product design, and metric.
+Upskill does not track start time or end time.
+The owner marks completed tasks with checkboxes.
+The public website shows total_done/total_tasks.
+Journey
+The Journey pill is hidden from the All dashboard view.
+The owner can add YouTube links.
+The public website shows a separate Timeline page with a small thumbnail and title.
+Videos appear in the order they were added, with the most recent at the top.
+The website does not show the date or time a link was added.
 Career and Startup Activities
 Use one reusable activity system for both workstreams.
 Each activity supports:
 Career or Startup classification.
-Preset selection.
 Activity title.
 Description.
 Date.
@@ -102,9 +126,13 @@ Optional notes.
 Historical editing.
 Multiple activities can be recorded on the same day.
 Detect overlapping activity times and do not silently double-count time.
-Presets must support creation, editing, deactivation/reactivation and deletion.
-Deleting a preset must not delete historical activities. Preserve the historical preset name and activity title.
+Startup time is tracked with start and end timestamps.
+More than one startup session may be recorded on the same date.
+Ending the morning routine starts startup time automatically.
+Preset selection is no longer used.
 Habits
+Habit APIs and stored records remain available.
+The Habits section is currently hidden in the mobile app and public website, and will be restored later.
 Initial habits:
 Klimless.
 No smoking.

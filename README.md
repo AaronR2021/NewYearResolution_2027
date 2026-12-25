@@ -81,11 +81,13 @@ lifeOS/
 Mobile Application
 
 Sleep tracking.
-Morning workout tracking.
+Morning routine tracking.
+Home workout tracking.
 Career activity tracking.
+Upskill everyday tracking.
+Journey YouTube links.
 Startup activity tracking.
-Activity preset management.
-Daily habit tracking.
+Startup time tracking.
 Gym attendance.
 Progress photo uploads.
 Monthly report review and approval.
@@ -94,13 +96,13 @@ Public Website
 
 Personal introduction.
 Daily journey.
+Timeline of YouTube links.
 Weekly overview.
 Monthly overview.
 Yearly overview.
 Sleep analytics.
 Career and Startup activity analytics.
 Gym progress gallery.
-Habit consistency.
 Published monthly PDF reports.
 
 Monthly Reporting Agent
@@ -127,7 +129,7 @@ Supabase project structure.
 
 Actual completion should be verified against the repository before relying on these components.
 
-The hosted PostgreSQL schema, Row Level Security policies, client grants, storage buckets, views, analytics RPCs, Edge Functions, and Google owner authentication are in place. The owner has signed in, and the mobile app now includes Google sign-in, Sleep, Morning Workout, Career and Startup activities, Habits, and Gym. The public website now shows Home, My Journey, and published Monthly Reports from live public data. The following is still pending:
+The hosted PostgreSQL schema, Row Level Security policies, client grants, storage buckets, views, analytics RPCs, Edge Functions, and Google owner authentication are in place. The owner has signed in, and the mobile app now includes Google sign-in, Sleep, Morning Routine, Home Workout, Career and Startup activities, and Gym. Habit APIs remain in place, and the Habits section is currently hidden. The public website now shows Home, My Journey, and published Monthly Reports from live public data. The following is still pending:
 
 Reporting automation.
 

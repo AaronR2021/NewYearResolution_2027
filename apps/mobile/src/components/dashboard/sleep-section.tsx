@@ -8,15 +8,17 @@ import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
+import { startMorningRoutine } from '@/lib/morning-routine';
 import { getOpenSleepLog, listSleepLogsForDate, saveBedtimeCheckIn, saveWakeCheckIn } from '@/lib/sleep';
 
 type SleepSectionProps = {
   userId: string;
   timeZone: string;
   activityDate: string;
+  onWakeSaved?: () => void;
 };
 
-export function SleepSection({ userId, timeZone, activityDate }: SleepSectionProps) {
+export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: SleepSectionProps) {
   const [logs, setLogs] = useState<SleepLog[]>([]);
   const [openLog, setOpenLog] = useState<SleepLog | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -102,13 +104,20 @@ export function SleepSection({ userId, timeZone, activityDate }: SleepSectionPro
     setError(null);
     setSavedMessage(null);
     try {
+      const wakeAt = new Date().toISOString();
       await saveWakeCheckIn({
         userId,
-        wakeAt: new Date().toISOString(),
+        wakeAt,
         openLog,
       });
+      await startMorningRoutine({
+        userId,
+        timeZone,
+        startedAt: wakeAt,
+      });
       await refresh();
-      setSavedMessage('Wake-up saved.');
+      onWakeSaved?.();
+      setSavedMessage('Wake-up saved. Morning routine started.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save wake-up.');
     } finally {

@@ -342,7 +342,7 @@ function statusTone(status: string): string {
   if (status === "completed" || status === "attended") {
     return "border-accent-soft bg-accent";
   }
-  if (status === "not_completed" || status === "not_attended") {
+  if (status === "not_completed" || status === "not_attended" || status === "missed") {
     return "border-border bg-surface-selected";
   }
   return "border-dashed border-border bg-transparent";

@@ -8,11 +8,12 @@ import { AppBranding, AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { ActivitySection } from '@/components/dashboard/activity-section';
 import { BreakSection } from '@/components/dashboard/break-section';
-import { DateBar } from '@/components/dashboard/date-bar';
 import { GymSection } from '@/components/dashboard/gym-section';
-import { HabitsSection } from '@/components/dashboard/habits-section';
+import { JourneySection } from '@/components/dashboard/journey-section';
+import { MorningRoutineSection } from '@/components/dashboard/morning-routine-section';
 import { SectionJump, type DashboardSectionId } from '@/components/dashboard/section-jump';
 import { SleepSection } from '@/components/dashboard/sleep-section';
+import { UpskillSection } from '@/components/dashboard/upskill-section';
 import { WorkoutSection } from '@/components/dashboard/workout-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -43,11 +44,16 @@ export default function HomeScreen() {
   const timeZone = profile?.timezone ?? 'Asia/Kolkata';
   const userId = session?.user.id;
   const today = useMemo(() => localDateInTimeZone(new Date(), timeZone), [timeZone]);
-  const [activityDate, setActivityDate] = useState(today);
   const [sectionFilter, setSectionFilter] = useState<DashboardSectionId>('all');
+  const [routineRefreshKey, setRoutineRefreshKey] = useState(0);
+  const [startupRefreshKey, setStartupRefreshKey] = useState(0);
   const greeting = useMemo(() => greetingFor(timeZone), [timeZone]);
-  const showSection = (section: DashboardSectionId) =>
-    sectionFilter === 'all' || sectionFilter === section;
+  const showSection = (section: DashboardSectionId) => {
+    if (section === 'journey') {
+      return sectionFilter === 'journey';
+    }
+    return sectionFilter === 'all' || sectionFilter === section;
+  };
 
   if (!userId) {
     return (
@@ -90,25 +96,47 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <DateBar value={activityDate} today={today} timeZone={timeZone} onChange={setActivityDate} />
             <SectionJump value={sectionFilter} onChange={setSectionFilter} />
 
             {showSection('sleep') ? (
-              <SleepSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
+              <SleepSection
+                userId={userId}
+                timeZone={timeZone}
+                activityDate={today}
+                onWakeSaved={() => setRoutineRefreshKey((current) => current + 1)}
+              />
             ) : null}
-            {showSection('break') ? (
-              <BreakSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
-            ) : null}
-            {showSection('workout') ? <WorkoutSection userId={userId} activityDate={activityDate} /> : null}
-            {showSection('habits') ? <HabitsSection userId={userId} activityDate={activityDate} /> : null}
-            {showSection('gym') ? (
-              <GymSection userId={userId} timeZone={timeZone} activityDate={activityDate} />
-            ) : null}
-            {showSection('career') ? (
-              <ActivitySection userId={userId} workstream="career" activityDate={activityDate} timeZone={timeZone} />
+            {showSection('routine') ? (
+              <MorningRoutineSection
+                userId={userId}
+                timeZone={timeZone}
+                activityDate={today}
+                refreshKey={routineRefreshKey}
+                onEnded={() => setStartupRefreshKey((current) => current + 1)}
+              />
             ) : null}
             {showSection('startup') ? (
-              <ActivitySection userId={userId} workstream="startup" activityDate={activityDate} timeZone={timeZone} />
+              <ActivitySection
+                userId={userId}
+                workstream="startup"
+                activityDate={today}
+                timeZone={timeZone}
+                refreshKey={startupRefreshKey}
+              />
+            ) : null}
+            {showSection('workout') ? <WorkoutSection userId={userId} activityDate={today} /> : null}
+            {showSection('upskill') ? (
+              <UpskillSection userId={userId} activityDate={today} />
+            ) : null}
+            {showSection('career') ? (
+              <ActivitySection userId={userId} workstream="career" activityDate={today} timeZone={timeZone} />
+            ) : null}
+            {showSection('journey') ? <JourneySection userId={userId} /> : null}
+            {showSection('break') ? (
+              <BreakSection userId={userId} timeZone={timeZone} activityDate={today} />
+            ) : null}
+            {showSection('gym') ? (
+              <GymSection userId={userId} timeZone={timeZone} activityDate={today} />
             ) : null}
           </ScrollView>
         </KeyboardAvoidingView>

@@ -1,6 +1,6 @@
-import type { Activity, ActivityOverlap, ActivityPreset, Workstream } from '@lifeos/shared-types';
-import { formatZonedDateTime } from '@lifeos/shared-utils';
-import { useCallback, useEffect, useState } from 'react';
+import type { Activity, ActivityOverlap, StartupSession, Workstream } from '@lifeos/shared-types';
+import { formatSleepDuration, formatZonedDateTime, localDateInTimeZone, sleepDurationMinutes } from '@lifeos/shared-utils';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
@@ -10,21 +10,20 @@ import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
 import { digitsOnly } from '@/lib/numeric';
+import { ActivityOverlapError, listActivities, saveActivity } from '@/lib/activities';
 import {
-  ActivityOverlapError,
-  deletePreset,
-  listActivities,
-  listPresets,
-  saveActivity,
-  savePreset,
-  setPresetActive,
-} from '@/lib/activities';
+  endStartupSession,
+  getOpenStartupSession,
+  listStartupSessions,
+  startStartupSession,
+} from '@/lib/startup-sessions';
 
 type ActivitySectionProps = {
   userId: string;
   workstream: Workstream;
   activityDate: string;
   timeZone: string;
+  refreshKey?: number;
 };
 
 type PendingSave = {
@@ -34,15 +33,19 @@ type PendingSave = {
   duration: number;
 };
 
-export function ActivitySection({ userId, workstream, activityDate, timeZone }: ActivitySectionProps) {
-  const [presets, setPresets] = useState<ActivityPreset[]>([]);
+export function ActivitySection({
+  userId,
+  workstream,
+  activityDate,
+  timeZone,
+  refreshKey = 0,
+}: ActivitySectionProps) {
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [sessions, setSessions] = useState<StartupSession[]>([]);
+  const [openSession, setOpenSession] = useState<StartupSession | null>(null);
   const [title, setTitle] = useState('');
   const [durationMinutes, setDurationMinutes] = useState('');
-  const [presetName, setPresetName] = useState('');
   const [editingId, setEditingId] = useState<string | undefined>();
-  const [editingPresetId, setEditingPresetId] = useState<string | undefined>();
-  const [managePresets, setManagePresets] = useState(false);
   const [conflicts, setConflicts] = useState<ActivityOverlap[]>([]);
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -50,14 +53,29 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const label = workstream === 'career' ? 'Career' : 'Startup';
   const Icon = workstream === 'career' ? AppIcons.Career : AppIcons.ActivitiesStartup;
+  const today = localDateInTimeZone(new Date(), timeZone);
+  const isToday = activityDate === today;
+  const sessionMinutes = useMemo(() => {
+    const complete = sessions
+      .map((session) => sleepDurationMinutes(session.started_at, session.ended_at))
+      .filter((minutes): minutes is number => minutes !== null);
+    if (complete.length === 0) {
+      return null;
+    }
+    return complete.reduce((sum, minutes) => sum + minutes, 0);
+  }, [sessions]);
 
   const refresh = useCallback(async () => {
-    const [nextPresets, nextActivities] = await Promise.all([
-      listPresets(userId, workstream),
-      listActivities(userId, workstream, activityDate),
-    ]);
-    setPresets(nextPresets);
+    const nextActivities = await listActivities(userId, workstream, activityDate);
     setActivities(nextActivities);
+    if (workstream === 'startup') {
+      const [nextSessions, nextOpen] = await Promise.all([
+        listStartupSessions(userId, activityDate),
+        getOpenStartupSession(userId),
+      ]);
+      setSessions(nextSessions);
+      setOpenSession(nextOpen);
+    }
   }, [activityDate, userId, workstream]);
 
   useEffect(() => {
@@ -65,13 +83,14 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
 
     const load = async () => {
       try {
-        const [nextPresets, nextActivities] = await Promise.all([
-          listPresets(userId, workstream),
-          listActivities(userId, workstream, activityDate),
-        ]);
+        const nextActivities = await listActivities(userId, workstream, activityDate);
+        const nextSessions =
+          workstream === 'startup' ? await listStartupSessions(userId, activityDate) : [];
+        const nextOpen = workstream === 'startup' ? await getOpenStartupSession(userId) : null;
         if (isMounted) {
-          setPresets(nextPresets);
           setActivities(nextActivities);
+          setSessions(nextSessions);
+          setOpenSession(nextOpen);
           setEditingId(undefined);
           setTitle('');
           setDurationMinutes('');
@@ -95,7 +114,7 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
     return () => {
       isMounted = false;
     };
-  }, [activityDate, label, userId, workstream]);
+  }, [activityDate, label, refreshKey, userId, workstream]);
 
   const persist = async (input: PendingSave, overlapConfirmed = false) => {
     setIsSaving(true);
@@ -136,28 +155,6 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
     }
   };
 
-  const onCreatePreset = async () => {
-    setIsSaving(true);
-    setError(null);
-    try {
-      await savePreset({
-        userId,
-        workstream,
-        name: presetName,
-        description: '',
-        presetId: editingPresetId,
-      });
-      setPresetName('');
-      setEditingPresetId(undefined);
-      setSavedMessage(editingPresetId ? 'Preset updated.' : 'Preset saved.');
-      await refresh();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save the preset.');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   const startEdit = (activity: Activity) => {
     setEditingId(activity.id);
     setTitle(activity.title);
@@ -168,27 +165,105 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
     setError(null);
   };
 
+  const onStartStartup = async () => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      if (openSession) {
+        throw new Error('End the current startup time before starting another.');
+      }
+      await startStartupSession({
+        userId,
+        timeZone,
+        startedAt: new Date().toISOString(),
+      });
+      await refresh();
+      setSavedMessage('Startup time started.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not start startup time.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const onEndStartup = async () => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await endStartupSession({
+        userId,
+        endedAt: new Date().toISOString(),
+        openSession,
+      });
+      await refresh();
+      setSavedMessage('Startup time ended.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not end startup time.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <SectionCard
       title={label}
-      subtitle={workstream === 'career' ? 'Log the work that moves the career.' : 'Log the work that builds the startup.'}
+      subtitle={
+        workstream === 'startup'
+          ? sessionMinutes !== null
+            ? formatSleepDuration(sessionMinutes)
+            : openSession
+              ? 'Startup time in progress.'
+              : 'Start and end startup time, then log the work.'
+          : 'Log the work that moves the career.'
+      }
       icon={<Icon size={22} color={colors.primaryLight} />}
       image={workstream === 'career' ? photos.career : photos.startup}>
-      <View style={styles.presetRow}>
-        {presets
-          .filter((preset) => preset.is_active)
-          .map((preset) => (
+      {workstream === 'startup' ? (
+        <>
+          <View style={styles.inlineRow}>
             <Pressable
-              key={preset.id}
-              disabled={isSaving}
-              onPress={() =>
-                void persist({ title: preset.name, presetId: preset.id, duration: 60 })
-              }
-              style={styles.presetChip}>
-              <ThemedText type="smallBold">{preset.name}</ThemedText>
+              onPress={() => void onStartStartup()}
+              disabled={isSaving || Boolean(openSession) || !isToday}
+              style={[
+                styles.action,
+                styles.primary,
+                (isSaving || openSession || !isToday) && styles.disabled,
+              ]}>
+              <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'Start startup'}</ThemedText>
             </Pressable>
-          ))}
-      </View>
+            <Pressable
+              onPress={() => void onEndStartup()}
+              disabled={isSaving || !openSession}
+              style={[styles.action, styles.secondary, (isSaving || !openSession) && styles.disabled]}>
+              <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'End startup'}</ThemedText>
+            </Pressable>
+          </View>
+          {sessions.length === 0 ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {isToday
+                ? 'Startup time starts automatically when the morning routine ends.'
+                : 'No startup time recorded for this date.'}
+            </ThemedText>
+          ) : (
+            sessions.map((session) => (
+              <View key={session.id} style={styles.activityRow}>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.activityTitle}>
+                  {formatZonedDateTime(session.started_at, timeZone)}
+                  {' – '}
+                  {session.ended_at ? formatZonedDateTime(session.ended_at, timeZone) : 'In progress'}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.activityDuration}>
+                  {session.ended_at
+                    ? `${sleepDurationMinutes(session.started_at, session.ended_at) ?? 0} min`
+                    : 'Open'}
+                </ThemedText>
+              </View>
+            ))
+          )}
+        </>
+      ) : null}
       <TextInput
         value={title}
         onChangeText={setTitle}
@@ -271,73 +346,6 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
           </Pressable>
         ))
       )}
-      <View style={styles.inlineRow}>
-        <TextInput
-          value={presetName}
-          onChangeText={setPresetName}
-          placeholder={editingPresetId ? 'Rename preset' : 'New preset'}
-          placeholderTextColor={colors.textMuted}
-          style={[styles.input, styles.flex]}
-        />
-        <SubmitButton
-          label={editingPresetId ? 'Save' : 'Add'}
-          saving={isSaving}
-          disabled={!presetName.trim()}
-          onPress={() => void onCreatePreset()}
-        />
-      </View>
-      <Pressable onPress={() => setManagePresets((current) => !current)}>
-        <ThemedText type="small" themeColor="lavender">
-          {managePresets ? 'Hide presets' : 'Manage presets'}
-        </ThemedText>
-      </Pressable>
-      {managePresets
-        ? presets.map((preset) => (
-            <View key={preset.id} style={styles.manageRow}>
-              <ThemedText type="smallBold" style={styles.flex}>
-                {preset.name}
-                {preset.is_active ? '' : ' (inactive)'}
-              </ThemedText>
-              <Pressable
-                onPress={() => {
-                  setEditingPresetId(preset.id);
-                  setPresetName(preset.name);
-                }}>
-                <ThemedText type="small" themeColor="lavender">
-                  Edit
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                onPress={() => {
-                  void setPresetActive(userId, preset.id, !preset.is_active)
-                    .then(() => refresh())
-                    .catch((caught) => {
-                      setError(
-                        caught instanceof Error ? caught.message : 'Could not update the preset.',
-                      );
-                    });
-                }}>
-                <ThemedText type="small" themeColor="lavender">
-                  {preset.is_active ? 'Off' : 'On'}
-                </ThemedText>
-              </Pressable>
-              <Pressable
-                onPress={() => {
-                  void deletePreset(userId, preset.id)
-                    .then(() => refresh())
-                    .catch((caught) => {
-                      setError(
-                        caught instanceof Error ? caught.message : 'Could not delete the preset.',
-                      );
-                    });
-                }}>
-                <ThemedText type="small" themeColor="lavender">
-                  Delete
-                </ThemedText>
-              </Pressable>
-            </View>
-          ))
-        : null}
       {savedMessage ? (
         <ThemedText type="small" themeColor="lavender">
           {savedMessage}
@@ -353,19 +361,6 @@ export function ActivitySection({ userId, workstream, activityDate, timeZone }: 
 }
 
 const styles = StyleSheet.create({
-  presetRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  presetChip: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
   inlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,10 +375,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: 16,
-  },
-  flex: {
-    flex: 1,
-    minWidth: 0,
   },
   minutes: {
     width: 104,
@@ -408,9 +399,23 @@ const styles = StyleSheet.create({
   conflictBox: {
     gap: spacing.sm,
   },
-  manageRow: {
-    flexDirection: 'row',
+  action: {
+    flex: 1,
     alignItems: 'center',
-    gap: spacing.sm,
+    justifyContent: 'center',
+    borderRadius: radii.md,
+    paddingVertical: spacing.sm,
+    minHeight: 44,
+  },
+  primary: {
+    backgroundColor: colors.primary,
+  },
+  secondary: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  disabled: {
+    opacity: 0.7,
   },
 });

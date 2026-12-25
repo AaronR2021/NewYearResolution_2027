@@ -88,17 +88,21 @@ The main dashboard contains these sections:
 
 Sleep.
 
+Morning Routine.
+
 Breaks.
 
-Morning workout.
+Home workout.
 
 Startup activities.
 
 Career development.
 
-Daily habits.
+Upskill everyday.
 
 Gym progress.
+
+Journey.
 
 The dashboard should be scrollable, modular and easy to use.
 
@@ -133,66 +137,67 @@ Break duration is calculated from those timestamps.
 An optional reason may be saved with the break.
 A new break cannot start until the current break has ended.
 
-5.3 Morning Workout
+5.2.2 Morning Routine
 
-The owner can record:
+The morning routine starts automatically when wake-up is recorded.
+It stores a start time and an end time.
+The mobile app shows the checklist:
+Brush teeth and freshen up.
+Drink warm tea with ginger.
+Bath.
+The owner marks each item with a checkbox.
+A button records that the morning routine is over.
+The public website shows only the time spent and total_done/total_tasks.
+The website does not show the checklist items.
 
-Completed.
-Not completed.
-Not recorded.
+5.3 Home Workout
 
-An optional description can be added.
+Logging a home workout means it was done.
+A date with no home workout logs is missed.
+A description is required.
 
-Morning workouts are independent of gym attendance.
+More than one home workout may be recorded on the same date.
+
+Home workouts are independent of gym attendance.
+
+5.3.1 Upskill Everyday
+
+Each day assigns three tasks.
+The first task is always one interview question.
+The remaining two tasks rotate from guestimate, root cause analysis, product design, and metric.
+Upskill does not track start time or end time.
+The owner marks completed tasks with checkboxes.
+The public website shows total_done/total_tasks.
+
+5.3.2 Journey
+
+The Timeline pill is available on the dashboard and is hidden from the All view.
+The owner can add YouTube links.
+Each saved link stores the video title and thumbnail.
 
 5.4 Career and Startup Activities
 
 Career and Startup use one reusable activity management system.
 
-Each workstream has its own activity presets.
-
 The owner can:
 
 Create activities.
-Select presets.
-Enter activity descriptions.
-Record duration directly.
-Alternatively record start and end times.
+Enter a custom activity title.
+Record duration in minutes.
 Add optional notes.
 Edit historical activities.
 Add multiple activities per day.
 
-Activity Drawer
-
-The same reusable drawer is used for Career and Startup.
-
-It has two modes:
-
-Add Activity
-
-Select a preset.
-Enter activity description.
-Enter duration or start/end time.
-Add optional notes.
-Save.
-Add another activity.
-
-Manage Presets
-
-Create presets.
-Edit presets.
-Deactivate/reactivate presets.
-Delete presets.
-
-No preset reordering is required initially.
-
-Deleting a preset must not delete historical activity records.
-
-Editing a preset must not rewrite historical activity records.
+The Startup card also records startup time with a start time and an end time.
+More than one startup session may be recorded on the same date.
+Ending the morning routine starts startup time automatically.
+Preset selection is no longer used.
 
 Overlapping time entries must be detected and must not silently double-count time.
 
 5.5 Habit Tracking
+
+Habit APIs remain available. The Habits section is currently hidden in the mobile app and public website, and will be restored later.
 
 Initial habits:
 
@@ -272,9 +277,16 @@ Gym attendance.
 Average sleep.
 Startup hours.
 Career hours.
-Habit consistency.
 
 Allow relevant reporting periods such as 7 days, 30 days, 90 days and current year.
+
+6.2.1 Timeline
+
+A separate public page shows YouTube links as a vertical timeline.
+The website navigation labels this page Timeline.
+Each item shows a small thumbnail and title.
+The most recently added link appears at the top.
+The page does not show the date or time a link was added.
 
 6.2 My Journey
 
@@ -289,16 +301,19 @@ Bedtime.
 Phone-off status.
 Wake-up time.
 Sleep duration.
+Morning routine duration and total_done/total_tasks.
 Gym attendance.
 Related progress photo, if available.
-Morning workout status.
+Home workout status.
+Upskill total_done/total_tasks.
+Startup time sessions with start and end times.
 All Startup activities.
 All Career activities.
 Activity descriptions and durations.
 Notes where available.
-Habit statuses.
 
 If data is absent, display not recorded.
+A date with no home workout logs is displayed as missed.
 
 Weekly View
 
@@ -311,11 +326,9 @@ Gym attendance count.
 Average sleep.
 Startup hours.
 Career hours.
-Habit consistency.
 Sleep trends.
 Work-hour trends.
 Gym attendance.
-Habit consistency.
 
 Selecting a day opens its Daily View.
 
@@ -329,7 +342,6 @@ Average sleep.
 Bedtime and wake-up trends.
 Startup hours.
 Career hours.
-Habit consistency.
 Monthly activity trends.
 Actual milestones from recorded activities.
 
@@ -342,7 +354,6 @@ Display:
 Monthly gym attendance.
 Monthly average sleep.
 Startup and Career hours.
-Habit consistency.
 Year-at-a-glance summary.
 Year-over-year comparisons where sufficient data exists.
 

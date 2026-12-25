@@ -5,7 +5,7 @@ import { AssetIcon } from "@/components/asset";
 import { BarChart, StackedBarChart, StatusHeatmap, type ChartPoint, type StackedPoint } from "@/components/charts";
 import { PeriodStats } from "@/components/period-stats";
 import { Card, CardTitle } from "@/components/ui";
-import { assets, habitIcon, statusIcon } from "@/lib/assets";
+import { assets, statusIcon } from "@/lib/assets";
 import {
   photoUrl,
   type DailySummary,
@@ -106,6 +106,22 @@ export function DailyView({
         </Card>
 
         <Card>
+          <CardTitle icon={assets.icons.habit}>Morning Routine</CardTitle>
+          <p className="mt-4 text-3xl font-semibold tracking-tight">
+            {summary.morning_routine?.status === "recorded" && summary.morning_routine.duration_minutes != null
+              ? formatMinutes(summary.morning_routine.duration_minutes)
+              : summary.morning_routine?.status === "in_progress"
+                ? "In progress"
+                : "Not recorded"}
+          </p>
+          {summary.morning_routine?.status && summary.morning_routine.status !== "not_recorded" ? (
+            <p className="mt-3 text-sm text-muted">
+              {summary.morning_routine.tasks_done ?? 0}/{summary.morning_routine.tasks_total ?? 0} tasks
+            </p>
+          ) : null}
+        </Card>
+
+        <Card>
           <CardTitle icon={assets.icons.duration}>Breaks</CardTitle>
           <p className="mt-4 text-3xl font-semibold tracking-tight">
             {summary.breaks?.status === "recorded" && summary.breaks.duration_minutes
@@ -134,12 +150,24 @@ export function DailyView({
         </Card>
 
         <Card>
-          <CardTitle icon={assets.icons.morningWorkout}>Morning workout</CardTitle>
+          <CardTitle icon={assets.icons.morningWorkout}>Home workout</CardTitle>
           <div className="mt-4">
-            <StatusChip status={summary.morning_workout.status} />
+            <StatusChip
+              status={
+                summary.morning_workout.sessions && summary.morning_workout.sessions.length > 0
+                  ? "completed"
+                  : "missed"
+              }
+            />
           </div>
-          {summary.morning_workout.activity_description?.trim() ? (
-            <p className="mt-3 text-sm text-muted">{summary.morning_workout.activity_description}</p>
+          {summary.morning_workout.sessions && summary.morning_workout.sessions.length > 0 ? (
+            <div className="mt-4 flex flex-col gap-3">
+              {summary.morning_workout.sessions.map((session) => (
+                <p key={session.id} className="text-sm text-muted">
+                  {session.activity_description?.trim() || "Logged"}
+                </p>
+              ))}
+            </div>
           ) : null}
         </Card>
 
@@ -154,31 +182,6 @@ export function DailyView({
           {summary.gym.notes?.trim() ? (
             <p className="mt-3 text-sm text-muted">{summary.gym.notes}</p>
           ) : null}
-        </Card>
-
-        <Card>
-          <CardTitle icon={assets.icons.habit}>Habits</CardTitle>
-          <ul className="mt-4 flex flex-col gap-3 text-sm">
-            {summary.habits.map((habit) => (
-              <li key={habit.habit_id} className="flex items-center justify-between gap-4">
-                <span className="flex items-center gap-2">
-                  <AssetIcon src={habitIcon(habit.name)} size={16} />
-                  {habit.name}
-                </span>
-                <span
-                  className={`h-3 w-8 rounded-full ${
-                    habit.status === "completed"
-                      ? "bg-accent"
-                      : habit.status === "not_completed"
-                        ? "bg-surface-selected"
-                        : "border border-dashed border-border"
-                  }`}
-                  title={formatStatus(habit.status)}
-                  aria-label={`${habit.name}: ${formatStatus(habit.status)}`}
-                />
-              </li>
-            ))}
-          </ul>
         </Card>
       </section>
 
@@ -211,6 +214,41 @@ export function DailyView({
         activities={career}
         timezone={summary.timezone}
       />
+      <Card>
+        <CardTitle icon={assets.icons.mind}>Upskill everyday</CardTitle>
+        <p className="mt-4 text-3xl font-semibold tracking-tight">
+          {summary.upskill?.status === "recorded"
+            ? `${summary.upskill.tasks_done ?? 0}/${summary.upskill.tasks_total ?? 3}`
+            : "Not recorded"}
+        </p>
+        {summary.upskill?.status === "recorded" ? (
+          <p className="mt-3 text-sm text-muted">tasks completed</p>
+        ) : null}
+      </Card>
+      <Card>
+        <CardTitle icon={assets.icons.activitiesStartup}>Startup time</CardTitle>
+        <p className="mt-4 text-3xl font-semibold tracking-tight">
+          {summary.startup_time?.status === "recorded" && summary.startup_time.duration_minutes
+            ? formatMinutes(summary.startup_time.duration_minutes)
+            : summary.startup_time?.status === "recorded"
+              ? "In progress"
+              : "Not recorded"}
+        </p>
+        {summary.startup_time?.sessions && summary.startup_time.sessions.length > 0 ? (
+          <div className="mt-4 flex flex-col gap-3">
+            {summary.startup_time.sessions.map((session) => (
+              <div key={session.id} className="flex items-center justify-between gap-3 text-sm text-muted">
+                <span>{formatTimestamp(session.started_at, summary.timezone)}</span>
+                <span>
+                  {session.complete
+                    ? `${formatTimestamp(session.ended_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
+                    : "In progress"}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </Card>
       <ActivityList
         title="Startup"
         icon={assets.icons.activitiesStartup}
@@ -274,8 +312,6 @@ function ActivityList({
 }
 
 export function WeeklyView({ summary }: { summary: WeeklySummary }) {
-  const habitNames = summary.days[0]?.habits ?? [];
-
   return (
     <div className="flex flex-col gap-4">
       <PeriodStats summary={summary} />
@@ -321,7 +357,7 @@ export function WeeklyView({ summary }: { summary: WeeklySummary }) {
       </Card>
 
       <StatusHeatmap
-        title="Habits"
+        title="Gym attendance"
         rows={[
           {
             name: "Gym attendance",
@@ -332,15 +368,6 @@ export function WeeklyView({ summary }: { summary: WeeklySummary }) {
               href: `/journey?view=daily&date=${day.date}`,
             })),
           },
-          ...habitNames.map((habit, index) => ({
-            name: habit.name,
-            cells: summary.days.map((day) => ({
-              key: day.date,
-              label: formatStatus(day.habits[index]?.status),
-              status: day.habits[index]?.status ?? "not_recorded",
-              href: `/journey?view=daily&date=${day.date}`,
-            })),
-          })),
         ]}
       />
     </div>

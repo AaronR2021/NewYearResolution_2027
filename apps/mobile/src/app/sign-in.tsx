@@ -37,7 +37,7 @@ export default function SignInScreen() {
           <AppBranding.LogoPrimary width={220} height={76} />
           <ThemedText type="subtitle">Begin the day</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.subtitle}>
-            Sign in to record sleep, training, habits, and the work that matters.
+            Sign in to record sleep, training, and the work that matters.
           </ThemedText>
         </View>
 

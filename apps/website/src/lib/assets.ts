@@ -97,7 +97,7 @@ export function statusIcon(status: string | null | undefined): string {
   if (status === "completed" || status === "attended") {
     return assets.icons.completed;
   }
-  if (status === "not_completed" || status === "not_attended") {
+  if (status === "not_completed" || status === "not_attended" || status === "missed") {
     return assets.icons.notCompleted;
   }
   return assets.icons.notRecorded;

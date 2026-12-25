@@ -8,6 +8,7 @@ import { assets } from "@/lib/assets";
 const links = [
   { href: "/", label: "Home", icon: assets.icons.home },
   { href: "/journey", label: "My Journey", icon: assets.icons.track },
+  { href: "/timeline", label: "Timeline", icon: assets.icons.mind },
   { href: "/reports", label: "Monthly Reports", icon: assets.icons.reports },
 ] as const;
 

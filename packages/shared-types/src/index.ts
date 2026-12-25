@@ -18,12 +18,68 @@ export type BreakLog = {
   reason: string | null;
 };
 
+export type StartupSession = {
+  id: string;
+  user_id: string;
+  session_date: string;
+  started_at: string;
+  ended_at: string | null;
+};
+
+export type UpskillDay = {
+  id: string;
+  user_id: string;
+  task_date: string;
+  tasks_done: number;
+  tasks_total: number;
+};
+
+export type UpskillTask = {
+  id: string;
+  day_id: string;
+  user_id: string;
+  title: string;
+  sort_order: number;
+  completed: boolean;
+  completed_at: string | null;
+};
+
+export type JourneyVideo = {
+  id: string;
+  user_id: string;
+  youtube_url: string;
+  video_id: string;
+  title: string;
+  thumbnail_url: string;
+  created_at: string;
+};
+
 export type MorningWorkout = {
   id: string;
   user_id: string;
   activity_date: string;
   completed: boolean;
   activity_description: string | null;
+};
+
+export type MorningRoutine = {
+  id: string;
+  user_id: string;
+  routine_date: string;
+  started_at: string;
+  ended_at: string | null;
+  tasks_done: number;
+  tasks_total: number;
+};
+
+export type MorningRoutineTask = {
+  id: string;
+  routine_id: string;
+  user_id: string;
+  title: string;
+  sort_order: number;
+  completed: boolean;
+  completed_at: string | null;
 };
 
 export type Workstream = 'career' | 'startup';

@@ -60,9 +60,38 @@ export type DailySummary = {
       complete: boolean;
     }[];
   };
+  morning_routine?: {
+    status: string;
+    started_at?: string | null;
+    ended_at?: string | null;
+    duration_minutes?: number | null;
+    tasks_done?: number;
+    tasks_total?: number;
+  };
+  upskill?: {
+    status: string;
+    tasks_done?: number;
+    tasks_total?: number;
+  };
+  startup_time?: {
+    status: string;
+    duration_minutes?: number | null;
+    sessions?: {
+      id: string;
+      started_at: string;
+      ended_at: string | null;
+      duration_minutes: number | null;
+      complete: boolean;
+    }[];
+  };
   morning_workout: {
     status: string;
     activity_description?: string | null;
+    sessions?: {
+      id: string;
+      completed: boolean;
+      activity_description: string | null;
+    }[];
   };
   gym: {
     status: string;
@@ -113,6 +142,13 @@ export type PublishedReport = {
   reviewed_description: string | null;
   public_storage_path: string;
   published_at: string;
+};
+
+export type JourneyVideo = {
+  id: string;
+  youtube_url: string;
+  title: string;
+  thumbnail_url: string;
 };
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
@@ -237,6 +273,19 @@ export async function listProgressPhotos(): Promise<ProgressPhoto[]> {
     .from("progress_photos")
     .select("id, storage_path, captured_at, uploaded_at, weight_kg, notes")
     .order("captured_at", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  return data ?? [];
+}
+
+export async function listJourneyVideos(): Promise<JourneyVideo[]> {
+  const { data, error } = await supabase
+    .from("journey_videos")
+    .select("id, youtube_url, title, thumbnail_url")
+    .order("created_at", { ascending: false });
 
   if (error) {
     throw error;

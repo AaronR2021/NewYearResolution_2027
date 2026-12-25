@@ -1,16 +1,8 @@
-import type { MorningWorkout, RecordStatus } from '@lifeos/shared-types';
+import type { MorningWorkout } from '@lifeos/shared-types';
 
 import { supabase } from '@/lib/supabase';
 
 const WORKOUT_COLUMNS = 'id, user_id, activity_date, completed, activity_description';
-
-export function workoutStatus(workout: MorningWorkout | null): RecordStatus {
-  if (!workout) {
-    return 'not_recorded';
-  }
-
-  return workout.completed ? 'completed' : 'not_completed';
-}
 
 export async function listMorningWorkouts(userId: string): Promise<MorningWorkout[]> {
   const { data, error } = await supabase
@@ -27,63 +19,60 @@ export async function listMorningWorkouts(userId: string): Promise<MorningWorkou
   return data ?? [];
 }
 
-export async function getMorningWorkout(
+export async function listMorningWorkoutsForDate(
   userId: string,
   activityDate: string,
-): Promise<MorningWorkout | null> {
+): Promise<MorningWorkout[]> {
   const { data, error } = await supabase
     .from('morning_workouts')
     .select(WORKOUT_COLUMNS)
     .eq('user_id', userId)
     .eq('activity_date', activityDate)
-    .maybeSingle();
+    .order('created_at', { ascending: true });
 
   if (error) {
     throw error;
   }
 
-  return data;
+  return data ?? [];
 }
 
 export async function saveMorningWorkout(input: {
   userId: string;
   activityDate: string;
-  status: RecordStatus;
   description: string;
-}): Promise<MorningWorkout | null> {
+}): Promise<MorningWorkout> {
   const description = input.description.trim();
-
-  if (input.status === 'not_recorded') {
-    const { error } = await supabase
-      .from('morning_workouts')
-      .delete()
-      .eq('user_id', input.userId)
-      .eq('activity_date', input.activityDate);
-
-    if (error) {
-      throw error;
-    }
-
-    return null;
+  if (!description) {
+    throw new Error('Enter a description.');
   }
 
   const { data, error } = await supabase
     .from('morning_workouts')
-    .upsert(
-      {
-        user_id: input.userId,
-        activity_date: input.activityDate,
-        completed: input.status === 'completed',
-        activity_description: description.length > 0 ? description : null,
-      },
-      { onConflict: 'user_id,activity_date' },
-    )
+    .insert({
+      user_id: input.userId,
+      activity_date: input.activityDate,
+      completed: true,
+      activity_description: description,
+    })
     .select(WORKOUT_COLUMNS)
     .single();
 
   if (error || !data) {
-    throw error ?? new Error('Could not save the morning workout.');
+    throw error ?? new Error('Could not save the home workout.');
   }
 
   return data;
+}
+
+export async function deleteMorningWorkout(userId: string, workoutId: string): Promise<void> {
+  const { error } = await supabase
+    .from('morning_workouts')
+    .delete()
+    .eq('user_id', userId)
+    .eq('id', workoutId);
+
+  if (error) {
+    throw error;
+  }
 }

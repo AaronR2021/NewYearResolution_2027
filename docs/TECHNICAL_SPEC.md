@@ -87,9 +87,11 @@ Use Expo Router with a modular route structure.
 Application Modules
 Dashboard.
 Sleep.
-Morning workout.
+Morning routine.
+Home workout.
+Upskill everyday.
+Journey.
 Activities.
-Habits.
 Gym.
 Monthly reports.
 Settings.
@@ -119,6 +121,7 @@ Pages
 │   ├── Monthly
 │   └── Yearly
 │
+├── /timeline
 └── /reports
     └── /reports/[year-month]
 Website Responsibilities
@@ -154,16 +157,8 @@ social_links
 is_published
 updated_at
 6.3 activity_presets
-Stores reusable Career and Startup activity presets.
-Proposed fields:
-id
-user_id
-workstream
-name
-description
-is_active
-created_at
-updated_at
+Preset tables remain in the database for historical records.
+The mobile app no longer uses preset selection.
 6.4 activities
 Stores individual Career and Startup activity records.
 Proposed fields:
@@ -186,6 +181,20 @@ career
 startup
 Duration may be entered directly or derived from start/end timestamps.
 Historical activities must remain intact when presets are edited or deleted.
+6.4.1 startup_sessions
+Fields:
+id
+user_id
+session_date
+started_at
+ended_at
+created_at
+updated_at
+More than one startup session may exist on the same date.
+Only one open startup session may exist at a time.
+Ending the morning routine starts a startup session automatically.
+When a date has completed startup sessions, startup hours use those session durations.
+Otherwise startup hours continue to use historical startup activity minutes.
 6.5 sleep_logs
 Proposed fields:
 id
@@ -216,6 +225,31 @@ updated_at
 Break duration is calculated from `started_at` and `ended_at`.
 `reason` is optional.
 Only one open break may exist at a time.
+6.5.2 morning_routines
+Fields:
+id
+user_id
+routine_date
+started_at
+ended_at
+tasks_done
+tasks_total
+created_at
+updated_at
+One morning routine may exist per owner date.
+The routine starts when wake-up is recorded.
+6.5.3 morning_routine_tasks
+Fields:
+id
+routine_id
+user_id
+title
+sort_order
+completed
+completed_at
+created_at
+updated_at
+Checklist titles stay on the owner app. Public daily summaries expose only duration and task counts.
 6.6 morning_workouts
 Proposed fields:
 id
@@ -225,6 +259,46 @@ completed
 activity_description
 created_at
 updated_at
+More than one home workout may share the same `activity_date`.
+A saved row means the workout was done.
+A date with no rows is missed.
+6.6.1 upskill_sessions
+The table remains in the schema from earlier work.
+The app no longer writes start or end times for upskill.
+6.6.2 upskill_days
+Fields:
+id
+user_id
+task_date
+tasks_done
+tasks_total
+created_at
+updated_at
+One upskill day may exist per owner date.
+6.6.3 upskill_tasks
+Fields:
+id
+day_id
+user_id
+title
+sort_order
+completed
+completed_at
+created_at
+updated_at
+Checklist titles stay on the owner app. Public daily summaries expose task counts only.
+6.6.4 journey_videos
+Fields:
+id
+user_id
+youtube_url
+video_id
+title
+thumbnail_url
+created_at
+updated_at
+`created_at` is used only to order the public timeline.
+The public Timeline page shows title and a small thumbnail.
 6.7 habits
 Proposed fields:
 id

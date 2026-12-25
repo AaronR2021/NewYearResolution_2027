@@ -6,12 +6,14 @@ import { colors, radii, spacing } from '@/constants/tokens';
 export const DASHBOARD_SECTIONS = [
   { id: 'all', label: 'All' },
   { id: 'sleep', label: 'Sleep' },
-  { id: 'break', label: 'Break' },
-  { id: 'workout', label: 'Workout' },
-  { id: 'habits', label: 'Habits' },
-  { id: 'gym', label: 'Gym' },
-  { id: 'career', label: 'Career' },
+  { id: 'routine', label: 'Morning Routine' },
   { id: 'startup', label: 'Startup' },
+  { id: 'workout', label: 'Workout' },
+  { id: 'upskill', label: 'Upskill' },
+  { id: 'career', label: 'Career' },
+  { id: 'journey', label: 'Timeline' },
+  { id: 'break', label: 'Break' },
+  { id: 'gym', label: 'Gym' },
 ] as const;
 
 export type DashboardSectionId = (typeof DASHBOARD_SECTIONS)[number]['id'];

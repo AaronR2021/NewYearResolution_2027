@@ -56,3 +56,17 @@
 - Website daily sleep now adds every complete portion that falls on the same local calendar day. A session that crosses midnight is split at midnight and counted on each date it covers.
 - Removed the 57-minute sleep record from 22 Dec. Website daily rest now counts the full continuous sleep on the local wake-up date, including overnight sleep that began the previous day.
 - Website Work hours charts now show career and startup hours for the hovered day or month, instead of only the date label.
+- Morning workouts can now be logged more than once on the same date. The Sleep card still shows only the selected day's total, wake-up still requires bedtime, and wake-only sleep rows remain excluded.
+- Hid the Habits section in the mobile dashboard and public website. Habit tables, RPCs, and client APIs remain in place for later restoration.
+- Added Morning Routine. Wake-up starts the routine automatically. The app shows the checklist and an end button. The website shows only duration and done/total tasks.
+- Updated the Startup card with start and end times, kept custom activity and minutes, and removed preset UI. Ending the morning routine starts startup time automatically. Multiple startup sessions may be recorded on the same date.
+- Renamed Morning workout to Home workout. More than one home workout can still be logged on the same date.
+- Home workout logging now means the workout was done. A date with no logs is missed. Done and Missed pills were removed, and a description is required.
+- Added Upskill everyday. Each day assigns an interview question plus two rotating tasks from guestimate, root cause analysis, product design, and metric. Start and end cover the whole set. The website shows only total time spent.
+- Upskill can now be started and ended more than once on the same date. Tasks use checkboxes, and the website shows total time spent plus completed/total tasks.
+- Added a Journey pill that stays hidden from All. The owner can save YouTube links. The public `/timeline` page shows thumbnail and title, newest first, without the saved date or time.
+- Reordered the mobile dashboard pills and All cards to Sleep, Morning Routine, Startup, Workout, Upskill, Career, Timeline, then Break and Gym. The Timeline pill stays hidden from All.
+- Upskill no longer tracks start or end time. The app keeps the three daily checkboxes. The website shows completed/total tasks only.
+- Renamed the public YouTube navigation pill from Journey to Timeline and reduced the timeline thumbnails to a small size.
+- Cleared hosted recorded days, activities, upskill rows, Timeline links, and habit logs so tracking can start fresh. Sign-in, profile, and the 4 starter habits were kept.
+- Removed the mobile dashboard date control and its previous/next day buttons. The Today screen now records the current owner date only.
