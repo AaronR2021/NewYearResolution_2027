@@ -60,6 +60,14 @@ Gym progress.
 
 Journey.
 
+Mental Evolution.
+
+On Saturday the dashboard shows a highlighted attend mass at 6pm section above Sleep and hides the Gym card.
+The All pill still shows every other Saturday card.
+Each dashboard card has plus and eye buttons for that day's todos.
+Plus adds todos and lists them with Delete. Eye lists them as checkboxes and marks a tapped todo as done.
+The eye border is yellow while any todo is pending and green when every todo is done.
+
 4.2 Public Website
 The website is completely public.
 Visitors must not need to sign in.
@@ -67,10 +75,10 @@ It displays:
 Daily activity history.
 Sleep history.
 Career and Startup activities.
-Gym attendance and progress photos.
+Gym attendance.
 Weekly, monthly and yearly analytics.
 Published monthly PDF reports.
-Journey YouTube timeline.
+Journey YouTube, Substack, and uploaded image timeline.
 4.3 Reporting Agent
 A monthly reporting agent:
 Runs on the last calendar day of each month.
@@ -89,11 +97,13 @@ Saving a bedtime check-in records the phone as switched off.
 Sleep duration is calculated automatically when both timestamps exist.
 Attribute a sleep record to the date on which the sleep period began.
 Missing timestamps must not be interpreted as zero sleep.
+The owner can delete a sleep duration that belongs to the current day.
 Morning Routine
 The morning routine starts automatically when wake-up is recorded.
-The app shows the checklist: brush teeth and freshen up, drink warm tea with ginger, and bath.
+The app shows the checklist: brush teeth and freshen up, drink warm tea, and bath.
 The owner marks tasks with checkboxes and taps a button when the morning routine is over.
 The routine stores a start time and end time.
+The Morning Routine card and pill hide for that day only after all 3 checks are complete and the owner taps Morning routine over.
 The public website shows only the time spent and total_done/total_tasks.
 Home Workout
 Logging a home workout means it was done.
@@ -102,18 +112,28 @@ A description is required.
 Allow more than one home workout on the same date.
 Keep home workouts separate from gym attendance.
 Upskill Everyday
-Each day assigns three tasks.
-The first task is always one interview question.
-The remaining two tasks rotate from guestimate, root cause analysis, product design, and metric.
+Upskill is logged like home workout.
+A description is required.
+Allow more than one upskill log on the same date.
 Upskill does not track start time or end time.
-The owner marks completed tasks with checkboxes.
-The public website shows total_done/total_tasks.
+The public website shows the logged descriptions.
 Journey
 The Journey pill is hidden from the All dashboard view.
-The owner can add YouTube links.
+The Timeline pill uses a distinct purple background that follows the dark theme.
+A selected dashboard pill uses a filled purple background so the current filter is visible.
+The owner can add YouTube or Substack links.
+Tapping a YouTube or Substack item on the Timeline card opens that link.
+Tapping an uploaded image does nothing.
+The owner can also upload an image with a title from the Timeline card.
+Image uploads are compressed before they are saved.
 The public website shows a separate Timeline page with a small thumbnail and title.
-Videos appear in the order they were added, with the most recent at the top.
-The website does not show the date or time a link was added.
+Items appear in the order they were added, with the most recent at the top.
+The website does not show the date or time an item was added.
+Mental Evolution
+The mobile app shows a daily checkbox card called Mental Evolution.
+Ticks are stored in the database for owner progress tracking.
+The public website does not show Mental Evolution.
+The card runs from 26 December 2026 through 31 December 2027.
 Career and Startup Activities
 Use one reusable activity system for both workstreams.
 Each activity supports:
@@ -127,8 +147,9 @@ Historical editing.
 Multiple activities can be recorded on the same day.
 Detect overlapping activity times and do not silently double-count time.
 Startup time is tracked with start and end timestamps.
+Startup time starts only when the owner taps Start startup.
 More than one startup session may be recorded on the same date.
-Ending the morning routine starts startup time automatically.
+The owner can delete a startup session or startup activity log that belongs to the current day.
 Preset selection is no longer used.
 Habits
 Habit APIs and stored records remain available.
@@ -145,10 +166,8 @@ Not recorded.
 Absence of a record means not recorded, not failure.
 Gym Progress
 Record daily gym attendance.
-Upload a progress photo only after 30 days have passed since the last successful upload.
-Store photo date, optional weight and notes.
-Display photos chronologically.
-Countdown is based on the last successful progress photo upload, not gym attendance.
+The gym card no longer uploads progress photos.
+Progress photo APIs, stored photos, and the public gallery remain available.
 Monthly Reports
 Statuses:
 awaiting_review
@@ -163,7 +182,6 @@ Introduction and personal journey.
 Current focus.
 Life dimensions.
 Progress overview.
-Gym progress gallery.
 Latest monthly report.
 Recent reports.
 My Journey

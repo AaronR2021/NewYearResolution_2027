@@ -1,29 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AssetIcon, EmptyState, Logo, SectionHeading } from "@/components/asset";
+import { AssetIcon, Logo, SectionHeading } from "@/components/asset";
 import { BarChart, StackedBarChart, type ChartPoint, type StackedPoint } from "@/components/charts";
 import { PeriodStats } from "@/components/period-stats";
 import { Reveal } from "@/components/reveal";
 import { Card, ErrorCard } from "@/components/ui";
 import { assets } from "@/lib/assets";
 import {
-  getOwnerTimezone,
   getProgressOverview,
   getPublicProfile,
   getYearlySummary,
   listJourneyDays,
-  listProgressPhotos,
   listPublishedReports,
-  photoUrl,
   type DailySummary,
   type PeriodSummary,
-  type ProgressPhoto,
   type PublicProfile,
   type PublishedReport,
 } from "@/lib/data";
 import { formatLocalDate, monthLabel, reportMonthSlug } from "@/lib/dates";
 import { formatMinutes, formatNotRecorded, formatWorkHoursDetail } from "@/lib/format";
-import { localDateInTimeZone } from "@lifeos/shared-utils";
 
 const periods = [
   { id: "7d", label: "7 days" },
@@ -46,20 +41,16 @@ export default async function HomePage({
 
   let profile: PublicProfile | null = null;
   let overview: PeriodSummary | null = null;
-  let photos: ProgressPhoto[] = [];
   let reports: PublishedReport[] = [];
   let days: DailySummary[] = [];
   let months: PeriodSummary[] = [];
-  let timezone = "Asia/Kolkata";
   let errorMessage: string | null = null;
 
   try {
-    [profile, overview, photos, reports, timezone] = await Promise.all([
+    [profile, overview, reports] = await Promise.all([
       getPublicProfile(),
       getProgressOverview(period),
-      listProgressPhotos(),
       listPublishedReports(),
-      getOwnerTimezone(),
     ]);
   } catch (error) {
     errorMessage = error instanceof Error ? error.message : "Public data could not be loaded.";
@@ -156,48 +147,6 @@ export default async function HomePage({
             />
           </div>
         ) : null}
-      </section>
-      </Reveal>
-
-      <Reveal>
-      <section className="flex flex-col gap-4">
-        <SectionHeading icon={assets.icons.progressPhoto} title="Gym progress gallery" />
-        {photos.length === 0 ? (
-          <Card>
-            <EmptyState
-              src={assets.illustrations.emptyPhotos}
-              title="Not recorded"
-              copy="Progress photos appear here after they are uploaded."
-            />
-          </Card>
-        ) : (
-          <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
-            {photos.map((photo) => (
-              <Card key={photo.id} className="w-[min(280px,80vw)] shrink-0 snap-start overflow-hidden p-0">
-                <div className="relative aspect-[4/5] bg-surface-selected">
-                  <Image
-                    src={photoUrl(photo.storage_path)}
-                    alt={`Gym progress photo from ${formatLocalDate(localDateInTimeZone(photo.captured_at, timezone))}`}
-                    fill
-                    className="object-cover"
-                    sizes="280px"
-                  />
-                </div>
-                <div className="p-6">
-                  <p className="text-sm text-lavender">
-                    {formatLocalDate(localDateInTimeZone(photo.captured_at, timezone))}
-                  </p>
-                  <p className="mt-2 text-sm text-muted">
-                    {photo.weight_kg ? `${photo.weight_kg} kg` : "Weight not recorded"}
-                  </p>
-                  {photo.notes?.trim() ? (
-                    <p className="mt-2 text-sm text-muted">{photo.notes}</p>
-                  ) : null}
-                </div>
-              </Card>
-            ))}
-          </div>
-        )}
       </section>
       </Reveal>
 

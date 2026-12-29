@@ -32,8 +32,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Life OS uses your photos for gym progress uploads.",
-          "cameraPermission": "Life OS uses the camera for gym progress photos.",
+          "photosPermission": "Life OS uses your photos for Timeline image uploads.",
+          "cameraPermission": "Life OS uses the camera for Timeline image uploads.",
           "microphonePermission": false
         }
       ],

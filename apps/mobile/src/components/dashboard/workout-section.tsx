@@ -94,6 +94,7 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
 
   return (
     <SectionCard
+      cardId="workout"
       title="Home workout"
       subtitle="Separate from gym. You can log more than one."
       icon={<AppIcons.MorningWorkout size={22} color={colors.primaryLight} />}

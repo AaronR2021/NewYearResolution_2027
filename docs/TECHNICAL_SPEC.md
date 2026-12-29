@@ -192,7 +192,8 @@ created_at
 updated_at
 More than one startup session may exist on the same date.
 Only one open startup session may exist at a time.
-Ending the morning routine starts a startup session automatically.
+Startup time starts only when the owner taps Start startup.
+The owner can delete a startup session that belongs to the current day.
 When a date has completed startup sessions, startup hours use those session durations.
 Otherwise startup hours continue to use historical startup activity minutes.
 6.5 sleep_logs
@@ -250,6 +251,9 @@ completed_at
 created_at
 updated_at
 Checklist titles stay on the owner app. Public daily summaries expose only duration and task counts.
+The tea checklist title is Drink warm tea.
+On Saturday the mobile dashboard shows a highlighted attend mass at 6pm section above Sleep and hides the Gym card.
+The All pill still shows every other Saturday card.
 6.6 morning_workouts
 Proposed fields:
 id
@@ -276,18 +280,25 @@ created_at
 updated_at
 One upskill day may exist per owner date.
 6.6.3 upskill_tasks
+The table remains in the schema from earlier work.
+The app no longer writes checklist tasks.
+6.6.3a upskill_logs
 Fields:
 id
-day_id
 user_id
-title
-sort_order
-completed
-completed_at
+log_date
+description
 created_at
 updated_at
-Checklist titles stay on the owner app. Public daily summaries expose task counts only.
-6.6.4 journey_videos
+More than one log may share the same `log_date`.
+A description is required.
+Public daily summaries expose the logged descriptions.
+6.6.4 mental_evolution_days and mental_evolution_tasks
+Owner-only daily checklist tables.
+Public website roles have no read access.
+Each owner date stores that day's task titles and completion state.
+
+6.6.5 journey_videos
 Fields:
 id
 user_id
@@ -295,10 +306,30 @@ youtube_url
 video_id
 title
 thumbnail_url
+source
+storage_path
 created_at
 updated_at
+`source` is `youtube`, `substack`, or `image`.
+`youtube_url` stores the public link for YouTube and Substack, and the public image URL for uploads.
+`storage_path` is set for uploaded images.
 `created_at` is used only to order the public timeline.
 The public Timeline page shows title and a small thumbnail.
+Uploaded images are stored in the public `timeline-images` bucket.
+6.6.6 card_todos
+Owner-only daily todos for each dashboard card.
+Public website roles have no read access.
+Fields:
+id
+user_id
+card_id
+todo_date
+title
+completed
+completed_at
+created_at
+updated_at
+`card_id` is one of mass, sleep, routine, startup, workout, upskill, career, journey, break, gym, or mental.
 6.7 habits
 Proposed fields:
 id
@@ -397,6 +428,13 @@ Public website bundles.
 GitHub repositories.
 Client-side environment variables.
 10. Storage Architecture
+Timeline Images
+Bucket:
+timeline-images
+Requirements:
+Public image viewing.
+Authenticated owner-only upload and management.
+Store the public URL and storage path on `journey_videos`.
 Gym Progress Photos
 Proposed bucket:
 gym-progress

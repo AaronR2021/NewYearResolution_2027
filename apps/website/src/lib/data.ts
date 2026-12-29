@@ -70,8 +70,10 @@ export type DailySummary = {
   };
   upskill?: {
     status: string;
-    tasks_done?: number;
-    tasks_total?: number;
+    sessions?: {
+      id: string;
+      description: string;
+    }[];
   };
   startup_time?: {
     status: string;
@@ -149,6 +151,7 @@ export type JourneyVideo = {
   youtube_url: string;
   title: string;
   thumbnail_url: string;
+  source: "youtube" | "substack" | "image";
 };
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
@@ -284,7 +287,7 @@ export async function listProgressPhotos(): Promise<ProgressPhoto[]> {
 export async function listJourneyVideos(): Promise<JourneyVideo[]> {
   const { data, error } = await supabase
     .from("journey_videos")
-    .select("id, youtube_url, title, thumbnail_url")
+    .select("id, youtube_url, title, thumbnail_url, source")
     .order("created_at", { ascending: false });
 
   if (error) {

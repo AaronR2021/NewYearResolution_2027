@@ -10,8 +10,9 @@ import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
 import { digitsOnly } from '@/lib/numeric';
-import { ActivityOverlapError, listActivities, saveActivity } from '@/lib/activities';
+import { ActivityOverlapError, deleteActivity, listActivities, saveActivity } from '@/lib/activities';
 import {
+  deleteStartupSession,
   endStartupSession,
   getOpenStartupSession,
   listStartupSessions,
@@ -206,8 +207,53 @@ export function ActivitySection({
     }
   };
 
+  const removeStartupSession = async (sessionId: string) => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await deleteStartupSession({
+        userId,
+        sessionId,
+        sessionDate: activityDate,
+      });
+      await refresh();
+      setSavedMessage('Startup time removed.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not remove startup time.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const removeActivity = async (activityId: string) => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await deleteActivity({
+        userId,
+        activityId,
+        activityDate,
+        workstream,
+      });
+      if (editingId === activityId) {
+        setEditingId(undefined);
+        setTitle('');
+        setDurationMinutes('');
+      }
+      await refresh();
+      setSavedMessage(`${label} log removed.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : `Could not remove the ${label.toLowerCase()} log.`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <SectionCard
+      cardId={workstream}
       title={label}
       subtitle={
         workstream === 'startup'
@@ -243,7 +289,7 @@ export function ActivitySection({
           {sessions.length === 0 ? (
             <ThemedText type="small" themeColor="textSecondary">
               {isToday
-                ? 'Startup time starts automatically when the morning routine ends.'
+                ? 'Tap Start startup when you begin.'
                 : 'No startup time recorded for this date.'}
             </ThemedText>
           ) : (
@@ -259,6 +305,13 @@ export function ActivitySection({
                     ? `${sleepDurationMinutes(session.started_at, session.ended_at) ?? 0} min`
                     : 'Open'}
                 </ThemedText>
+                {isToday ? (
+                  <Pressable disabled={isSaving} onPress={() => void removeStartupSession(session.id)}>
+                    <ThemedText type="small" themeColor="lavender">
+                      Delete
+                    </ThemedText>
+                  </Pressable>
+                ) : null}
               </View>
             ))
           )}
@@ -336,14 +389,21 @@ export function ActivitySection({
         </ThemedText>
       ) : (
         activities.map((activity) => (
-          <Pressable key={activity.id} onPress={() => startEdit(activity)} style={styles.activityRow}>
-            <ThemedText type="smallBold" style={styles.activityTitle}>
-              {activity.title}
-            </ThemedText>
+          <View key={activity.id} style={styles.activityRow}>
+            <Pressable onPress={() => startEdit(activity)} style={styles.activityTitle}>
+              <ThemedText type="smallBold">{activity.title}</ThemedText>
+            </Pressable>
             <ThemedText type="small" themeColor="textSecondary" style={styles.activityDuration}>
               {activity.duration_minutes} min
             </ThemedText>
-          </Pressable>
+            {workstream === 'startup' && isToday ? (
+              <Pressable disabled={isSaving} onPress={() => void removeActivity(activity.id)}>
+                <ThemedText type="small" themeColor="lavender">
+                  Delete
+                </ThemedText>
+              </Pressable>
+            ) : null}
+          </View>
         ))
       )}
       {savedMessage ? (

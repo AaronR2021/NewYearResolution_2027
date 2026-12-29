@@ -9,7 +9,13 @@ import { SectionCard } from '@/components/dashboard/section-card';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
 import { startMorningRoutine } from '@/lib/morning-routine';
-import { getOpenSleepLog, listSleepLogsForDate, saveBedtimeCheckIn, saveWakeCheckIn } from '@/lib/sleep';
+import {
+  deleteSleepLog,
+  getOpenSleepLog,
+  listSleepLogsForOwnerDay,
+  saveBedtimeCheckIn,
+  saveWakeCheckIn,
+} from '@/lib/sleep';
 
 type SleepSectionProps = {
   userId: string;
@@ -36,12 +42,12 @@ export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: Sl
 
   const refresh = useCallback(async () => {
     const [nextLogs, nextOpen] = await Promise.all([
-      listSleepLogsForDate(userId, activityDate),
+      listSleepLogsForOwnerDay(userId, activityDate, timeZone),
       getOpenSleepLog(userId),
     ]);
     setLogs(nextLogs);
     setOpenLog(nextOpen);
-  }, [activityDate, userId]);
+  }, [activityDate, timeZone, userId]);
 
   useEffect(() => {
     let isMounted = true;
@@ -49,7 +55,7 @@ export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: Sl
     const load = async () => {
       try {
         const [nextLogs, nextOpen] = await Promise.all([
-          listSleepLogsForDate(userId, activityDate),
+          listSleepLogsForOwnerDay(userId, activityDate, timeZone),
           getOpenSleepLog(userId),
         ]);
         if (isMounted) {
@@ -68,7 +74,7 @@ export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: Sl
     return () => {
       isMounted = false;
     };
-  }, [activityDate, userId]);
+  }, [activityDate, timeZone, userId]);
 
   const onGoodNight = async () => {
     if (openLog) {
@@ -125,8 +131,29 @@ export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: Sl
     }
   };
 
+  const removeSleep = async (logId: string) => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await deleteSleepLog({
+        userId,
+        logId,
+        activityDate,
+        timeZone,
+      });
+      await refresh();
+      setSavedMessage('Sleep duration removed.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not remove the sleep duration.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <SectionCard
+      cardId="sleep"
       title="Sleep"
       subtitle={
         totalMinutes !== null
@@ -153,6 +180,21 @@ export function SleepSection({ userId, timeZone, activityDate, onWakeSaved }: Sl
           <ThemedText type="smallBold">{isSaving ? 'Saving…' : 'Woke up'}</ThemedText>
         </Pressable>
       </View>
+      {logs.map((log) => {
+        const minutes = sleepDurationMinutes(log.bedtime_at, log.wake_at);
+        return (
+          <View key={log.id} style={styles.sleepRow}>
+            <ThemedText type="smallBold" style={styles.sleepText}>
+              {minutes !== null ? formatSleepDuration(minutes) : 'In progress'}
+            </ThemedText>
+            <Pressable disabled={isSaving} onPress={() => void removeSleep(log.id)}>
+              <ThemedText type="small" themeColor="lavender">
+                Delete
+              </ThemedText>
+            </Pressable>
+          </View>
+        );
+      })}
       {savedMessage ? (
         <ThemedText type="small" themeColor="lavender">
           {savedMessage}
@@ -192,5 +234,19 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.7,
+  },
+  sleepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  sleepText: {
+    flex: 1,
   },
 });

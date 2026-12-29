@@ -1,6 +1,10 @@
 import { localDateInTimeZone } from '@lifeos/shared-utils';
+import { dayCycleCountdownLabel } from '@/lib/day-cycle-countdown';
+import { milestoneCountdownLabel } from '@/lib/milestone-countdown';
+import { mentalEvolutionTasksForDate } from '@/lib/mental-evolution';
+import { isSaturdayInTimeZone } from '@/lib/owner-weekday';
 import { Image } from 'expo-image';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,8 +14,12 @@ import { ActivitySection } from '@/components/dashboard/activity-section';
 import { BreakSection } from '@/components/dashboard/break-section';
 import { GymSection } from '@/components/dashboard/gym-section';
 import { JourneySection } from '@/components/dashboard/journey-section';
+import { MassSection } from '@/components/dashboard/mass-section';
+import { MentalEvolutionSection } from '@/components/dashboard/mental-evolution-section';
 import { MorningRoutineSection } from '@/components/dashboard/morning-routine-section';
+import { getMorningRoutine, isMorningRoutineDone } from '@/lib/morning-routine';
 import { SectionJump, type DashboardSectionId } from '@/components/dashboard/section-jump';
+import { CardTodosProvider } from '@/providers/card-todos-provider';
 import { SleepSection } from '@/components/dashboard/sleep-section';
 import { UpskillSection } from '@/components/dashboard/upskill-section';
 import { WorkoutSection } from '@/components/dashboard/workout-section';
@@ -47,12 +55,79 @@ export default function HomeScreen() {
   const [sectionFilter, setSectionFilter] = useState<DashboardSectionId>('all');
   const [routineRefreshKey, setRoutineRefreshKey] = useState(0);
   const [startupRefreshKey, setStartupRefreshKey] = useState(0);
+  const [hideMorningRoutine, setHideMorningRoutine] = useState(false);
+  const [morningRoutineReady, setMorningRoutineReady] = useState(false);
   const greeting = useMemo(() => greetingFor(timeZone), [timeZone]);
+  const countdownLabel = useMemo(() => milestoneCountdownLabel(today), [today]);
+  const [now, setNow] = useState(() => new Date());
+  const dayCycleLabel = useMemo(() => dayCycleCountdownLabel(now, timeZone), [now, timeZone]);
+  const isSaturday = useMemo(() => isSaturdayInTimeZone(now, timeZone), [now, timeZone]);
+  const showMentalEvolution = useMemo(() => mentalEvolutionTasksForDate(today) !== null, [today]);
+  const showMorningRoutine = morningRoutineReady && !hideMorningRoutine;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 15000);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    let isMounted = true;
+
+    const loadRoutineVisibility = async () => {
+      try {
+        const routine = await getMorningRoutine(userId, today);
+        if (isMounted) {
+          setHideMorningRoutine(isMorningRoutineDone(routine));
+          setMorningRoutineReady(true);
+        }
+      } catch {
+        if (isMounted) {
+          setHideMorningRoutine(false);
+          setMorningRoutineReady(true);
+        }
+      }
+    };
+
+    void loadRoutineVisibility();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [routineRefreshKey, today, userId]);
+
+  const visibleFilter =
+    (isSaturday && sectionFilter === 'gym') ||
+    (!isSaturday && sectionFilter === 'mass') ||
+    (!showMentalEvolution && sectionFilter === 'mental') ||
+    (!showMorningRoutine && sectionFilter === 'routine')
+      ? 'all'
+      : sectionFilter;
   const showSection = (section: DashboardSectionId) => {
     if (section === 'journey') {
-      return sectionFilter === 'journey';
+      return visibleFilter === 'journey';
     }
-    return sectionFilter === 'all' || sectionFilter === section;
+    if (section === 'routine') {
+      return showMorningRoutine && (visibleFilter === 'all' || visibleFilter === 'routine');
+    }
+    if (section === 'gym' && isSaturday) {
+      return false;
+    }
+    if (section === 'mass') {
+      return isSaturday && (visibleFilter === 'all' || visibleFilter === 'mass');
+    }
+    if (section === 'mental') {
+      return showMentalEvolution && (visibleFilter === 'all' || visibleFilter === 'mental');
+    }
+    return visibleFilter === 'all' || visibleFilter === section;
   };
 
   if (!userId) {
@@ -72,11 +147,12 @@ export default function HomeScreen() {
           style={styles.safeArea}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}>
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            automaticallyAdjustKeyboardInsets>
+          <CardTodosProvider userId={userId} activityDate={today}>
+            <ScrollView
+              contentContainerStyle={styles.content}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              automaticallyAdjustKeyboardInsets>
             <View style={styles.hero}>
               <Image source={photos.today} style={StyleSheet.absoluteFill} contentFit="cover" />
               <View style={styles.heroScrim} />
@@ -91,13 +167,20 @@ export default function HomeScreen() {
                 <ThemedText type="small" themeColor="lavender">
                   {greeting}
                 </ThemedText>
-                <ThemedText type="subtitle">Today</ThemedText>
-                <ThemedText themeColor="textSecondary">Record the day while it is still yours.</ThemedText>
+                <ThemedText type="subtitle">{countdownLabel}</ThemedText>
+                <ThemedText themeColor="textSecondary">{dayCycleLabel}</ThemedText>
               </View>
             </View>
 
-            <SectionJump value={sectionFilter} onChange={setSectionFilter} />
+            <SectionJump
+              value={visibleFilter}
+              onChange={setSectionFilter}
+              isSaturday={isSaturday}
+              showMentalEvolution={showMentalEvolution}
+              showMorningRoutine={showMorningRoutine}
+            />
 
+            {showSection('mass') ? <MassSection /> : null}
             {showSection('sleep') ? (
               <SleepSection
                 userId={userId}
@@ -113,6 +196,7 @@ export default function HomeScreen() {
                 activityDate={today}
                 refreshKey={routineRefreshKey}
                 onEnded={() => setStartupRefreshKey((current) => current + 1)}
+                onChanged={() => setRoutineRefreshKey((current) => current + 1)}
               />
             ) : null}
             {showSection('startup') ? (
@@ -136,9 +220,13 @@ export default function HomeScreen() {
               <BreakSection userId={userId} timeZone={timeZone} activityDate={today} />
             ) : null}
             {showSection('gym') ? (
-              <GymSection userId={userId} timeZone={timeZone} activityDate={today} />
+              <GymSection userId={userId} activityDate={today} />
             ) : null}
-          </ScrollView>
+            {showSection('mental') ? (
+              <MentalEvolutionSection userId={userId} activityDate={today} />
+            ) : null}
+            </ScrollView>
+          </CardTodosProvider>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </ThemedView>

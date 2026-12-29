@@ -15,8 +15,8 @@ import {
   listMorningRoutineTasks,
   setMorningRoutineTaskCompleted,
   startMorningRoutine,
+  syncMorningRoutineTaskTitles,
 } from '@/lib/morning-routine';
-import { startStartupSession } from '@/lib/startup-sessions';
 
 type MorningRoutineSectionProps = {
   userId: string;
@@ -24,6 +24,7 @@ type MorningRoutineSectionProps = {
   activityDate: string;
   refreshKey: number;
   onEnded?: () => void;
+  onChanged?: () => void;
 };
 
 export function MorningRoutineSection({
@@ -32,6 +33,7 @@ export function MorningRoutineSection({
   activityDate,
   refreshKey,
   onEnded,
+  onChanged,
 }: MorningRoutineSectionProps) {
   const [routine, setRoutine] = useState<MorningRoutine | null>(null);
   const [tasks, setTasks] = useState<MorningRoutineTask[]>([]);
@@ -57,6 +59,9 @@ export function MorningRoutineSection({
     }
 
     setRoutine(nextRoutine);
+    if (nextRoutine) {
+      await syncMorningRoutineTaskTitles(userId, nextRoutine.id);
+    }
     setTasks(nextRoutine ? await listMorningRoutineTasks(userId, nextRoutine.id) : []);
   }, [activityDate, timeZone, userId]);
 
@@ -80,6 +85,9 @@ export function MorningRoutineSection({
 
         if (isMounted) {
           setRoutine(nextRoutine);
+          if (nextRoutine) {
+            await syncMorningRoutineTaskTitles(userId, nextRoutine.id);
+          }
           setTasks(nextRoutine ? await listMorningRoutineTasks(userId, nextRoutine.id) : []);
           setError(null);
         }
@@ -108,6 +116,7 @@ export function MorningRoutineSection({
         completed: !task.completed,
       });
       await refresh();
+      onChanged?.();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not update the morning routine.');
     } finally {
@@ -130,14 +139,10 @@ export function MorningRoutineSection({
         routine,
         endedAt,
       });
-      await startStartupSession({
-        userId,
-        timeZone,
-        startedAt: endedAt,
-      });
       await refresh();
       onEnded?.();
-      setSavedMessage('Morning routine ended. Startup time started.');
+      onChanged?.();
+      setSavedMessage('Morning routine ended.');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not end the morning routine.');
     } finally {
@@ -147,6 +152,7 @@ export function MorningRoutineSection({
 
   return (
     <SectionCard
+      cardId="routine"
       title="Morning Routine"
       subtitle={
         durationMinutes !== null

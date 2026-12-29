@@ -52,7 +52,7 @@ Purpose:
 Record daily information.
 Edit historical records.
 Track activities.
-Upload progress photos.
+Upload Timeline images.
 Review analytics.
 Approve monthly reports.
 
@@ -104,7 +104,32 @@ Gym progress.
 
 Journey.
 
+Mental Evolution.
+
 The dashboard should be scrollable, modular and easy to use.
+Each dashboard card has an eye button and a plus button in the top right.
+The plus button opens a popup where the owner can add one or more todos for that card today.
+The plus popup also lists that card's todos, and each todo can be deleted.
+The eye button opens a popup that lists those todos as checkboxes.
+Tapping a checkbox marks that todo as done.
+Each listed todo can be deleted.
+If the card has no todos, the eye button has no status border.
+If any todo is still pending, the eye button has a yellow border.
+If every todo is done, the eye button has a green border.
+Card todos stay on the owner app and are not shown on the public website.
+The main page heading shows "X days left" until the next milestone.
+The first milestone is 30 March 2027.
+After that date, milestones continue every 90 days and end on 1 January 2028.
+The dashboard subtitle shows the remaining time as "X hours Y minutes till next milestone".
+Monday to Friday it counts down to 4:30pm.
+Saturday it counts down to 5:30pm.
+Sunday it counts down to 2:30pm.
+After that day's afternoon milestone it counts down to 9:30pm.
+From 9:30pm it counts down to 4:00am.
+At 4:00am the cycle returns to that day's afternoon milestone.
+On Saturday the dashboard shows a highlighted Attend mass at 6pm section above Sleep.
+The All pill still shows every other Saturday card.
+On Saturday the Gym card is hidden.
 
 5.2 Sleep Tracking
 
@@ -123,7 +148,9 @@ A wake-up without bedtime is not stored.
 No mandatory timer or checkout workflow.
 Each check-in records the current time when the button is tapped.
 The Sleep screen does not show editable bedtime or wake-up fields.
-The Sleep card shows only the total sleep duration for the selected day.
+The Sleep card shows the total sleep duration for the current day.
+Each sleep duration for that day is listed with a delete action.
+A sleep duration can be deleted only when it belongs to the current day.
 Calculate sleep duration automatically when both timestamps exist.
 Associate the sleep record with the date on which sleep began.
 Show incomplete records when wake-up is missing.
@@ -143,10 +170,11 @@ The morning routine starts automatically when wake-up is recorded.
 It stores a start time and an end time.
 The mobile app shows the checklist:
 Brush teeth and freshen up.
-Drink warm tea with ginger.
+Drink warm tea.
 Bath.
 The owner marks each item with a checkbox.
 A button records that the morning routine is over.
+The Morning Routine card hides for that day only after all 3 checks are complete and the owner taps the end button.
 The public website shows only the time spent and total_done/total_tasks.
 The website does not show the checklist items.
 
@@ -162,18 +190,35 @@ Home workouts are independent of gym attendance.
 
 5.3.1 Upskill Everyday
 
-Each day assigns three tasks.
-The first task is always one interview question.
-The remaining two tasks rotate from guestimate, root cause analysis, product design, and metric.
+Upskill is logged like home workout.
+A description is required.
+More than one upskill log may be recorded on the same date.
 Upskill does not track start time or end time.
-The owner marks completed tasks with checkboxes.
-The public website shows total_done/total_tasks.
+The public website shows the logged descriptions.
 
-5.3.2 Journey
+5.3.2 Mental Evolution
+
+The mobile app shows a Mental Evolution card at the end of All, with its own pill.
+The card is hidden from the public website.
+Each day has checkboxes. Ticks are saved so progress can be tracked.
+From 26 December 2026 through 31 January 2027 the tasks are focusing on breathing (10min) and art of active listening.
+From 1 February 2027 through 31 March 2027 the tasks are focusing on breathing (15min) and art of improving working memory.
+From April 2027 the breathing task increases by 2 minutes each month, and that month adds one art skill:
+April art of communication, May art of negotiation, June art of flirting, July art of sex, August art of emotional connection, September art of engaging story telling, October art of landing jokes, November art of Remote Viewing, December art of intuition.
+The card is hidden after 31 December 2027.
+
+5.3.3 Journey
 
 The Timeline pill is available on the dashboard and is hidden from the All view.
-The owner can add YouTube links.
-Each saved link stores the video title and thumbnail.
+The Timeline pill uses a distinct purple background that follows the dark theme.
+A selected dashboard pill uses a filled purple background so the current filter is visible.
+The owner can add YouTube or Substack links.
+Tapping a YouTube or Substack item on the Timeline card opens that link.
+Tapping an uploaded image does nothing.
+The owner can also upload an image with a title from the Timeline card.
+Save stays unavailable until both the title and image are present.
+Uploaded images are compressed before they are stored.
+Each saved item stores the title and thumbnail.
 
 5.4 Career and Startup Activities
 
@@ -189,8 +234,9 @@ Edit historical activities.
 Add multiple activities per day.
 
 The Startup card also records startup time with a start time and an end time.
+Startup time starts only when the owner taps Start startup.
 More than one startup session may be recorded on the same date.
-Ending the morning routine starts startup time automatically.
+The owner can delete a startup session or startup activity log that belongs to the current day.
 Preset selection is no longer used.
 
 Overlapping time entries must be detected and must not silently double-count time.
@@ -227,20 +273,14 @@ Attended.
 Did not attend.
 Not recorded.
 
-The owner can upload a progress photo only after 30 days have passed since the last successful upload. The first photo is allowed immediately.
+The gym card records attendance only. Progress photo upload is no longer shown on that card.
+Existing progress photo records and the public gallery remain available.
 
-Photo metadata:
+Existing photo metadata remains stored for the public gallery:
 
 Capture date.
 Optional weight.
 Optional notes.
-
-Requirements:
-
-Display photos chronologically.
-Show the last successful photo upload date.
-Calculate the next 30-day progress-photo target from that upload.
-Do not base the countdown on gym attendance.
 
 5.7 Monthly Report Approval
 
@@ -266,7 +306,6 @@ Personal journey introduction.
 Life dimensions: Body, Work, Startup, Mind and Soul.
 Current focus.
 Progress overview.
-Gym progress photo gallery.
 Latest monthly report.
 Recent reports.
 Footer and social links.
@@ -282,11 +321,11 @@ Allow relevant reporting periods such as 7 days, 30 days, 90 days and current ye
 
 6.2.1 Timeline
 
-A separate public page shows YouTube links as a vertical timeline.
+A separate public page shows YouTube links, Substack links, and uploaded images as a vertical timeline.
 The website navigation labels this page Timeline.
 Each item shows a small thumbnail and title.
-The most recently added link appears at the top.
-The page does not show the date or time a link was added.
+The most recently added item appears at the top.
+The page does not show the date or time an item was added.
 
 6.2 My Journey
 
@@ -297,16 +336,12 @@ Daily View
 Display:
 
 Date.
-Bedtime.
-Phone-off status.
-Wake-up time.
 Sleep duration.
 Morning routine duration and total_done/total_tasks.
 Gym attendance.
 Related progress photo, if available.
 Home workout status.
-Upskill total_done/total_tasks.
-Startup time sessions with start and end times.
+Upskill logs.
 All Startup activities.
 All Career activities.
 Activity descriptions and durations.

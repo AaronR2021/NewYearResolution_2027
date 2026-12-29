@@ -88,21 +88,6 @@ export function DailyView({
           <p className="mt-4 text-3xl font-semibold tracking-tight">
             {sleepComplete ? formatMinutes(summary.sleep.duration_minutes) : "Not recorded"}
           </p>
-          {summary.sleep.sessions && summary.sleep.sessions.length > 0 ? (
-            <div className="mt-4 flex flex-col gap-3">
-              {summary.sleep.sessions.map((session) => (
-                <div key={session.id} className="flex items-center justify-between gap-3 text-sm text-muted">
-                  <span>{formatTimestamp(session.bedtime_at, summary.timezone)}</span>
-                  <span className="h-1.5 flex-1 rounded-full bg-accent" />
-                  <span>
-                    {session.complete
-                      ? `${formatTimestamp(session.wake_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
-                      : "In progress"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : null}
         </Card>
 
         <Card>
@@ -118,34 +103,6 @@ export function DailyView({
             <p className="mt-3 text-sm text-muted">
               {summary.morning_routine.tasks_done ?? 0}/{summary.morning_routine.tasks_total ?? 0} tasks
             </p>
-          ) : null}
-        </Card>
-
-        <Card>
-          <CardTitle icon={assets.icons.duration}>Breaks</CardTitle>
-          <p className="mt-4 text-3xl font-semibold tracking-tight">
-            {summary.breaks?.status === "recorded" && summary.breaks.duration_minutes
-              ? formatMinutes(summary.breaks.duration_minutes)
-              : summary.breaks?.status === "recorded"
-                ? "In progress"
-                : "Not recorded"}
-          </p>
-          {summary.breaks?.sessions && summary.breaks.sessions.length > 0 ? (
-            <div className="mt-4 flex flex-col gap-3">
-              {summary.breaks.sessions.map((session) => (
-                <div key={session.id} className="flex flex-col gap-1 text-sm text-muted">
-                  <div className="flex items-center justify-between gap-3">
-                    <span>{formatTimestamp(session.started_at, summary.timezone)}</span>
-                    <span>
-                      {session.complete
-                        ? `${formatTimestamp(session.ended_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
-                        : "In progress"}
-                    </span>
-                  </div>
-                  {session.reason ? <span>{session.reason}</span> : null}
-                </div>
-              ))}
-            </div>
           ) : null}
         </Card>
 
@@ -215,39 +172,18 @@ export function DailyView({
         timezone={summary.timezone}
       />
       <Card>
-        <CardTitle icon={assets.icons.mind}>Upskill everyday</CardTitle>
-        <p className="mt-4 text-3xl font-semibold tracking-tight">
-          {summary.upskill?.status === "recorded"
-            ? `${summary.upskill.tasks_done ?? 0}/${summary.upskill.tasks_total ?? 3}`
-            : "Not recorded"}
-        </p>
-        {summary.upskill?.status === "recorded" ? (
-          <p className="mt-3 text-sm text-muted">tasks completed</p>
-        ) : null}
-      </Card>
-      <Card>
-        <CardTitle icon={assets.icons.activitiesStartup}>Startup time</CardTitle>
-        <p className="mt-4 text-3xl font-semibold tracking-tight">
-          {summary.startup_time?.status === "recorded" && summary.startup_time.duration_minutes
-            ? formatMinutes(summary.startup_time.duration_minutes)
-            : summary.startup_time?.status === "recorded"
-              ? "In progress"
-              : "Not recorded"}
-        </p>
-        {summary.startup_time?.sessions && summary.startup_time.sessions.length > 0 ? (
+        <CardTitle icon={assets.icons.mind}>Upskill</CardTitle>
+        {summary.upskill?.status === "recorded" && summary.upskill.sessions && summary.upskill.sessions.length > 0 ? (
           <div className="mt-4 flex flex-col gap-3">
-            {summary.startup_time.sessions.map((session) => (
-              <div key={session.id} className="flex items-center justify-between gap-3 text-sm text-muted">
-                <span>{formatTimestamp(session.started_at, summary.timezone)}</span>
-                <span>
-                  {session.complete
-                    ? `${formatTimestamp(session.ended_at, summary.timezone)} · ${formatMinutes(session.duration_minutes)}`
-                    : "In progress"}
-                </span>
-              </div>
+            {summary.upskill.sessions.map((session) => (
+              <p key={session.id} className="text-sm text-muted">
+                {session.description.trim() || "Logged"}
+              </p>
             ))}
           </div>
-        ) : null}
+        ) : (
+          <p className="mt-4 text-3xl font-semibold tracking-tight">Not recorded</p>
+        )}
       </Card>
       <ActivityList
         title="Startup"

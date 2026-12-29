@@ -39,7 +39,7 @@ export default async function TimelinePage() {
 
       {!errorMessage && videos.length === 0 ? (
         <Card>
-          <p className="text-muted">No YouTube links have been added yet.</p>
+          <p className="text-muted">No items have been added yet.</p>
         </Card>
       ) : null}
 
@@ -47,23 +47,38 @@ export default async function TimelinePage() {
         {videos.map((video) => (
           <li key={video.id} className="relative">
             <span className="absolute -left-[31px] top-7 h-3 w-3 rounded-full border border-accent-soft bg-accent" />
-            <a
-              href={video.youtube_url}
-              target="_blank"
-              rel="noreferrer"
-              className="card-interactive flex items-center gap-4 rounded-[20px] border border-border bg-surface p-3"
-            >
-              <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-surface-selected">
-                <Image
-                  src={video.thumbnail_url}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="112px"
-                />
+            {video.source === "image" ? (
+              <div className="flex items-center gap-4 rounded-[20px] border border-border bg-surface p-3">
+                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-surface-selected">
+                  <Image
+                    src={video.thumbnail_url}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="112px"
+                  />
+                </div>
+                <h2 className="text-base font-medium tracking-tight">{video.title}</h2>
               </div>
-              <h2 className="text-base font-medium tracking-tight">{video.title}</h2>
-            </a>
+            ) : (
+              <a
+                href={video.youtube_url}
+                target="_blank"
+                rel="noreferrer"
+                className="card-interactive flex items-center gap-4 rounded-[20px] border border-border bg-surface p-3"
+              >
+                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-surface-selected">
+                  <Image
+                    src={video.thumbnail_url}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="112px"
+                  />
+                </div>
+                <h2 className="text-base font-medium tracking-tight">{video.title}</h2>
+              </a>
+            )}
           </li>
         ))}
       </ol>

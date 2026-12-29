@@ -215,3 +215,39 @@ export async function saveActivity(input: {
 
   return data.activity as Activity;
 }
+
+export async function deleteActivity(input: {
+  userId: string;
+  activityId: string;
+  activityDate: string;
+  workstream: Workstream;
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from('activities')
+    .select('id, activity_date, workstream')
+    .eq('id', input.activityId)
+    .eq('user_id', input.userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data) {
+    throw new Error('Activity not found.');
+  }
+
+  if (data.activity_date !== input.activityDate || data.workstream !== input.workstream) {
+    throw new Error('This log can be deleted only for the current day.');
+  }
+
+  const { error: deleteError } = await supabase
+    .from('activities')
+    .delete()
+    .eq('id', input.activityId)
+    .eq('user_id', input.userId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
+}

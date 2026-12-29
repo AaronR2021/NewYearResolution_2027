@@ -44,6 +44,31 @@ export type UpskillTask = {
   completed_at: string | null;
 };
 
+export type UpskillLog = {
+  id: string;
+  user_id: string;
+  log_date: string;
+  description: string;
+};
+
+export type MentalEvolutionDay = {
+  id: string;
+  user_id: string;
+  task_date: string;
+  tasks_done: number;
+  tasks_total: number;
+};
+
+export type MentalEvolutionTask = {
+  id: string;
+  day_id: string;
+  user_id: string;
+  title: string;
+  sort_order: number;
+  completed: boolean;
+  completed_at: string | null;
+};
+
 export type JourneyVideo = {
   id: string;
   user_id: string;
@@ -51,6 +76,35 @@ export type JourneyVideo = {
   video_id: string;
   title: string;
   thumbnail_url: string;
+  source: 'youtube' | 'substack' | 'image';
+  storage_path: string | null;
+  created_at: string;
+};
+
+export const CARD_TODO_IDS = [
+  'mass',
+  'sleep',
+  'routine',
+  'startup',
+  'workout',
+  'upskill',
+  'career',
+  'journey',
+  'break',
+  'gym',
+  'mental',
+] as const;
+
+export type CardTodoId = (typeof CARD_TODO_IDS)[number];
+
+export type CardTodo = {
+  id: string;
+  user_id: string;
+  card_id: CardTodoId;
+  todo_date: string;
+  title: string;
+  completed: boolean;
+  completed_at: string | null;
   created_at: string;
 };
 

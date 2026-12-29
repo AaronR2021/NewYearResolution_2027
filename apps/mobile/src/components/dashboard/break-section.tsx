@@ -115,6 +115,7 @@ export function BreakSection({ userId, timeZone, activityDate }: BreakSectionPro
 
   return (
     <SectionCard
+      cardId="break"
       title="Break"
       subtitle={
         totalMinutes !== null

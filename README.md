@@ -85,18 +85,19 @@ Morning routine tracking.
 Home workout tracking.
 Career activity tracking.
 Upskill everyday tracking.
-Journey YouTube links.
+Journey YouTube and Substack links.
 Startup activity tracking.
 Startup time tracking.
 Gym attendance.
 Progress photo uploads.
 Monthly report review and approval.
+Daily todos on each dashboard card.
 
 Public Website
 
 Personal introduction.
 Daily journey.
-Timeline of YouTube links.
+Timeline of YouTube and Substack links.
 Weekly overview.
 Monthly overview.
 Yearly overview.

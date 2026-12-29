@@ -18,7 +18,7 @@ The site runs independently of the mobile app.
 
 - `/` Home: public profile, progress overview, gym photos, and published reports
 - `/journey` My Journey: daily, weekly, monthly, and yearly views
-- `/timeline` Timeline: YouTube links with thumbnail and title
+- `/timeline` Timeline: YouTube and Substack links with thumbnail and title
 - `/reports` Monthly Reports: published reports only
 - `/reports/[month]` Individual published PDF page
 

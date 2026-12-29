@@ -70,3 +70,28 @@
 - Renamed the public YouTube navigation pill from Journey to Timeline and reduced the timeline thumbnails to a small size.
 - Cleared hosted recorded days, activities, upskill rows, Timeline links, and habit logs so tracking can start fresh. Sign-in, profile, and the 4 starter habits were kept.
 - Removed the mobile dashboard date control and its previous/next day buttons. The Today screen now records the current owner date only.
+- Replaced the bold Today heading on the mobile dashboard with a milestone countdown. It counts down to 30 March 2027, then every 90 days, and ends on 1 January 2028.
+- The Sleep card now lists each current-day sleep duration with a delete action, so an incorrect session can be removed.
+- Replaced the dashboard subtitle with a repeating clock countdown: until 5:30pm, then 9:30pm, then 4:00am, then back to 5:30pm.
+- The dashboard subtitle now reads as hours and minutes till the next milestone.
+- Morning routine tea task is now Drink warm tea.
+- The afternoon countdown milestone is 4:30pm Monday to Friday, 5:30pm on Saturday, and 2:30pm on Sunday.
+- Saturday shows a highlighted Attend mass at 6pm section and hides the Gym card.
+- On Saturday the All view keeps the mass card above Sleep and still shows the other cards.
+- Added an owner-only Mental Evolution card with daily checkboxes. Progress is stored in the database and is not shown on the public website.
+- September Mental Evolution now uses art of engaging story telling.
+- Startup time no longer starts automatically when the morning routine ends. The owner starts it manually and can delete current-day startup sessions and startup activity logs.
+- Timeline now accepts Substack links as well as YouTube links. The public page still shows title and thumbnail only.
+- Each dashboard card now has plus and eye buttons for daily todos. Plus adds todos for that card today. Eye lists them as checkboxes. The eye border is yellow while any todo is pending and green when every todo is done.
+- Card todos can be deleted from the plus popup and the eye popup.
+- Removed the Startup time card from the public website daily journey view.
+- Removed the Breaks card from the public website daily journey view.
+- The public website Sleep card now shows only the total sleep time.
+- The public website Upskill card title is now Upskill.
+- Upskill everyday is now a description log like home workout. The earlier checklist, interview question, and rotating tasks were removed.
+- Timeline can upload an image with a title. Images are compressed before save. The gym card no longer shows progress photo upload or its helper text.
+- Removed the Gym progress gallery from the public website home page.
+- The Morning Routine card hides for the day only after all 3 checks are complete and Morning routine over is tapped.
+- Tapping a YouTube or Substack item on the Timeline card opens that link. Uploaded images stay inert.
+- The Timeline pill uses a distinct purple background that follows the existing dark theme.
+- A selected dashboard pill now uses a filled purple background so the current filter is visible.

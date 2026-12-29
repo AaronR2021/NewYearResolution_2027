@@ -5,9 +5,17 @@ import { supabase } from '@/lib/supabase';
 
 export const MORNING_ROUTINE_TASKS = [
   'Brush teeth and freshen up',
-  'Drink warm tea with ginger',
+  'Drink warm tea',
   'Bath',
 ] as const;
+
+export function isMorningRoutineDone(routine: MorningRoutine | null): boolean {
+  return Boolean(
+    routine?.ended_at &&
+      routine.tasks_total === MORNING_ROUTINE_TASKS.length &&
+      routine.tasks_done === routine.tasks_total,
+  );
+}
 
 const ROUTINE_COLUMNS =
   'id, user_id, routine_date, started_at, ended_at, tasks_done, tasks_total';
@@ -114,9 +122,28 @@ export async function startMorningRoutine(input: {
   return (await getMorningRoutine(input.userId, routineDate)) ?? data;
 }
 
+export async function syncMorningRoutineTaskTitles(userId: string, routineId: string): Promise<void> {
+  const existingTasks = await listMorningRoutineTasks(userId, routineId);
+  const teaTask = existingTasks.find((task) => task.title === 'Drink warm tea with ginger');
+  if (!teaTask) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from('morning_routine_tasks')
+    .update({ title: 'Drink warm tea' })
+    .eq('id', teaTask.id)
+    .eq('user_id', userId);
+
+  if (error) {
+    throw error;
+  }
+}
+
 async function ensureMorningRoutineTasks(userId: string, routineId: string): Promise<void> {
   const existingTasks = await listMorningRoutineTasks(userId, routineId);
   if (existingTasks.length > 0) {
+    await syncMorningRoutineTaskTitles(userId, routineId);
     return;
   }
 

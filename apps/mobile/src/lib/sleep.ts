@@ -1,9 +1,25 @@
 import type { SleepLog } from '@lifeos/shared-types';
-import { localDateInTimeZone } from '@lifeos/shared-utils';
+import { localDateInTimeZone, shiftLocalDate, zonedLocalInputToIso } from '@lifeos/shared-utils';
 
 import { supabase } from '@/lib/supabase';
 
 const SLEEP_COLUMNS = 'id, user_id, sleep_date, bedtime_at, phone_off, wake_at';
+
+export function sleepLogBelongsToDate(log: SleepLog, activityDate: string, timeZone: string): boolean {
+  if (log.sleep_date === activityDate) {
+    return true;
+  }
+
+  if (log.wake_at && localDateInTimeZone(log.wake_at, timeZone) === activityDate) {
+    return true;
+  }
+
+  if (!log.wake_at && log.bedtime_at && localDateInTimeZone(log.bedtime_at, timeZone) === activityDate) {
+    return true;
+  }
+
+  return false;
+}
 
 function assertWakeAfterBedtime(bedtimeAt: string | null, wakeAt: string | null) {
   if (bedtimeAt && wakeAt && Date.parse(wakeAt) <= Date.parse(bedtimeAt)) {
@@ -24,6 +40,71 @@ export async function listSleepLogsForDate(userId: string, sleepDate: string): P
   }
 
   return data ?? [];
+}
+
+export async function listSleepLogsForOwnerDay(
+  userId: string,
+  activityDate: string,
+  timeZone: string,
+): Promise<SleepLog[]> {
+  const dayStart = zonedLocalInputToIso(`${activityDate}T00:00`, timeZone);
+  const nextDate = shiftLocalDate(activityDate, 1);
+  const dayEnd = zonedLocalInputToIso(`${nextDate}T00:00`, timeZone);
+
+  const { data, error } = await supabase
+    .from('sleep_logs')
+    .select(SLEEP_COLUMNS)
+    .eq('user_id', userId)
+    .or(`sleep_date.eq.${activityDate},and(wake_at.gte."${dayStart}",wake_at.lt."${dayEnd}")`)
+    .order('bedtime_at', { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+
+  const logs = data ?? [];
+  const openLog = await getOpenSleepLog(userId);
+  if (openLog && !logs.some((log) => log.id === openLog.id)) {
+    logs.push(openLog);
+  }
+
+  return logs;
+}
+
+export async function deleteSleepLog(input: {
+  userId: string;
+  logId: string;
+  activityDate: string;
+  timeZone: string;
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from('sleep_logs')
+    .select(SLEEP_COLUMNS)
+    .eq('id', input.logId)
+    .eq('user_id', input.userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data) {
+    throw new Error('Sleep record not found.');
+  }
+
+  if (!sleepLogBelongsToDate(data, input.activityDate, input.timeZone) && data.wake_at) {
+    throw new Error('Sleep can be deleted only for the current day.');
+  }
+
+  const { error: deleteError } = await supabase
+    .from('sleep_logs')
+    .delete()
+    .eq('id', input.logId)
+    .eq('user_id', input.userId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
 }
 
 export async function getOpenSleepLog(userId: string): Promise<SleepLog | null> {

@@ -1,13 +1,14 @@
-import type { UpskillTask } from '@lifeos/shared-types';
+import type { UpskillLog } from '@lifeos/shared-types';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIcons } from '@/asset-registry';
 import { photos } from '@/lib/photography';
 import { SectionCard } from '@/components/dashboard/section-card';
+import { SubmitButton } from '@/components/dashboard/submit-button';
 import { ThemedText } from '@/components/themed-text';
 import { colors, radii, spacing } from '@/constants/tokens';
-import { ensureUpskillDay, listUpskillTasks, setUpskillTaskCompleted } from '@/lib/upskill';
+import { deleteUpskillLog, listUpskillLogsForDate, saveUpskillLog } from '@/lib/upskill';
 
 type UpskillSectionProps = {
   userId: string;
@@ -15,14 +16,14 @@ type UpskillSectionProps = {
 };
 
 export function UpskillSection({ userId, activityDate }: UpskillSectionProps) {
-  const [tasks, setTasks] = useState<UpskillTask[]>([]);
+  const [logs, setLogs] = useState<UpskillLog[]>([]);
+  const [description, setDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tasksDone = tasks.filter((task) => task.completed).length;
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const day = await ensureUpskillDay(userId, activityDate);
-    setTasks(await listUpskillTasks(userId, day.id));
+    setLogs(await listUpskillLogsForDate(userId, activityDate));
   }, [activityDate, userId]);
 
   useEffect(() => {
@@ -30,10 +31,11 @@ export function UpskillSection({ userId, activityDate }: UpskillSectionProps) {
 
     const load = async () => {
       try {
-        const day = await ensureUpskillDay(userId, activityDate);
-        const nextTasks = await listUpskillTasks(userId, day.id);
+        const nextLogs = await listUpskillLogsForDate(userId, activityDate);
         if (isMounted) {
-          setTasks(nextTasks);
+          setLogs(nextLogs);
+          setDescription('');
+          setSavedMessage(null);
           setError(null);
         }
       } catch (caught) {
@@ -50,18 +52,36 @@ export function UpskillSection({ userId, activityDate }: UpskillSectionProps) {
     };
   }, [activityDate, userId]);
 
-  const toggleTask = async (task: UpskillTask) => {
+  const persist = async () => {
     setIsSaving(true);
     setError(null);
+    setSavedMessage(null);
     try {
-      await setUpskillTaskCompleted({
+      await saveUpskillLog({
         userId,
-        taskId: task.id,
-        completed: !task.completed,
+        logDate: activityDate,
+        description,
       });
+      setDescription('');
       await refresh();
+      setSavedMessage('Upskill saved.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not update the upskill task.');
+      setError(caught instanceof Error ? caught.message : 'Could not save the upskill log.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const removeLog = async (logId: string) => {
+    setIsSaving(true);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await deleteUpskillLog(userId, logId);
+      await refresh();
+      setSavedMessage('Upskill log removed.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not remove the upskill log.');
     } finally {
       setIsSaving(false);
     }
@@ -69,28 +89,50 @@ export function UpskillSection({ userId, activityDate }: UpskillSectionProps) {
 
   return (
     <SectionCard
+      cardId="upskill"
       title="Upskill everyday"
-      subtitle={`Three tasks for today. ${tasksDone}/${tasks.length || 3} done.`}
+      subtitle="You can log more than one."
       icon={<AppIcons.Learning size={22} color={colors.primaryLight} />}
       image={photos.career}>
-      {tasks.map((task) => (
-        <Pressable
-          key={task.id}
-          disabled={isSaving}
-          onPress={() => void toggleTask(task)}
-          style={styles.taskRow}>
-          <View style={[styles.checkbox, task.completed && styles.checkboxChecked]}>
-            {task.completed ? (
-              <ThemedText type="smallBold" style={styles.checkmark}>
-                ✓
+      {logs.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          No logs yet.
+        </ThemedText>
+      ) : (
+        logs.map((log) => (
+          <View key={log.id} style={styles.logRow}>
+            <ThemedText type="smallBold" style={styles.logText}>
+              {log.description}
+            </ThemedText>
+            <Pressable disabled={isSaving} onPress={() => void removeLog(log.id)}>
+              <ThemedText type="small" themeColor="lavender">
+                Delete
               </ThemedText>
-            ) : null}
+            </Pressable>
           </View>
-          <ThemedText type="smallBold" style={styles.taskTitle}>
-            {task.title}
-          </ThemedText>
-        </Pressable>
-      ))}
+        ))
+      )}
+      <View style={styles.saveRow}>
+        <TextInput
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Description"
+          placeholderTextColor={colors.textMuted}
+          editable={!isSaving}
+          style={[styles.input, styles.flex]}
+        />
+        <SubmitButton
+          label={logs.length > 0 ? 'Log another' : 'Log'}
+          saving={isSaving}
+          disabled={!description.trim()}
+          onPress={() => void persist()}
+        />
+      </View>
+      {savedMessage ? (
+        <ThemedText type="small" themeColor="lavender">
+          {savedMessage}
+        </ThemedText>
+      ) : null}
       {error ? (
         <ThemedText type="small" themeColor="lavender">
           {error}
@@ -101,9 +143,29 @@ export function UpskillSection({ userId, activityDate }: UpskillSectionProps) {
 }
 
 const styles = StyleSheet.create({
-  taskRow: {
+  saveRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
+  },
+  flex: {
+    flex: 1,
+    minWidth: 0,
+  },
+  input: {
+    color: colors.text,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontSize: 16,
+  },
+  logRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
@@ -111,25 +173,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-  },
-  checkboxChecked: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
-  },
-  checkmark: {
-    color: colors.text,
-    lineHeight: 18,
-  },
-  taskTitle: {
+  logText: {
     flex: 1,
+    minWidth: 0,
   },
 });

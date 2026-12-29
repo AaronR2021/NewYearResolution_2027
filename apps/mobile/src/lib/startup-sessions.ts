@@ -103,3 +103,38 @@ export async function endStartupSession(input: {
 
   return data;
 }
+
+export async function deleteStartupSession(input: {
+  userId: string;
+  sessionId: string;
+  sessionDate: string;
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from('startup_sessions')
+    .select(SESSION_COLUMNS)
+    .eq('id', input.sessionId)
+    .eq('user_id', input.userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  if (!data) {
+    throw new Error('Startup session not found.');
+  }
+
+  if (data.session_date !== input.sessionDate) {
+    throw new Error('Startup time can be deleted only for the current day.');
+  }
+
+  const { error: deleteError } = await supabase
+    .from('startup_sessions')
+    .delete()
+    .eq('id', input.sessionId)
+    .eq('user_id', input.userId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
+}
