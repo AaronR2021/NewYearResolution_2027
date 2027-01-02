@@ -95,3 +95,7 @@
 - Tapping a YouTube or Substack item on the Timeline card opens that link. Uploaded images stay inert.
 - The Timeline pill uses a distinct purple background that follows the existing dark theme.
 - A selected dashboard pill now uses a filled purple background so the current filter is visible.
+- The Gym card and pill stay visible on Saturday.
+- The Home workout card is now titled Secondary Workout.
+- The Upskill everyday card is hidden in the app and on the public website. Upskill APIs remain available.
+- Timeline has a Notes pill. Notes save from a modal and appear on the app and website Timeline. Long website notes can expand with Show more.

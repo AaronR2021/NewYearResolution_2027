@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AssetIcon } from "@/components/asset";
+import { TimelineNote } from "@/components/timeline-note";
 import { Card, ErrorCard } from "@/components/ui";
 import { assets } from "@/lib/assets";
 import { listJourneyVideos } from "@/lib/data";
@@ -47,7 +48,9 @@ export default async function TimelinePage() {
         {videos.map((video) => (
           <li key={video.id} className="relative">
             <span className="absolute -left-[31px] top-7 h-3 w-3 rounded-full border border-accent-soft bg-accent" />
-            {video.source === "image" ? (
+            {video.source === "note" ? (
+              <TimelineNote body={video.body?.trim() || video.title} />
+            ) : video.source === "image" ? (
               <div className="flex items-center gap-4 rounded-[20px] border border-border bg-surface p-3">
                 <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-surface-selected">
                   <Image

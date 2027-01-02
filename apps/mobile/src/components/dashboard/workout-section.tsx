@@ -45,7 +45,7 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
         }
       } catch (caught) {
         if (isMounted) {
-          setError(caught instanceof Error ? caught.message : 'Could not load the home workout.');
+          setError(caught instanceof Error ? caught.message : 'Could not load the secondary workout.');
         }
       }
     };
@@ -69,9 +69,9 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
       });
       setDescription('');
       await refresh();
-      setSavedMessage('Home workout saved.');
+      setSavedMessage('Secondary workout saved.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save the home workout.');
+      setError(caught instanceof Error ? caught.message : 'Could not save the secondary workout.');
     } finally {
       setIsSaving(false);
     }
@@ -84,9 +84,9 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
     try {
       await deleteMorningWorkout(userId, workoutId);
       await refresh();
-      setSavedMessage('Home workout removed.');
+      setSavedMessage('Secondary workout removed.');
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not remove the home workout.');
+      setError(caught instanceof Error ? caught.message : 'Could not remove the secondary workout.');
     } finally {
       setIsSaving(false);
     }
@@ -95,7 +95,7 @@ export function WorkoutSection({ userId, activityDate }: WorkoutSectionProps) {
   return (
     <SectionCard
       cardId="workout"
-      title="Home workout"
+      title="Secondary Workout"
       subtitle="Separate from gym. You can log more than one."
       icon={<AppIcons.MorningWorkout size={22} color={colors.primaryLight} />}
       image={photos.workout}>

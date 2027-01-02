@@ -48,13 +48,13 @@ Morning Routine.
 
 Breaks.
 
-Home workout.
+Secondary Workout.
 
 Startup activities.
 
 Career development.
 
-Upskill everyday.
+Upskill everyday, currently hidden.
 
 Gym progress.
 
@@ -62,7 +62,8 @@ Journey.
 
 Mental Evolution.
 
-On Saturday the dashboard shows a highlighted attend mass at 6pm section above Sleep and hides the Gym card.
+On Saturday the dashboard shows a highlighted attend mass at 6pm section above Sleep.
+The Gym card stays visible on Saturday.
 The All pill still shows every other Saturday card.
 Each dashboard card has plus and eye buttons for that day's todos.
 Plus adds todos and lists them with Delete. Eye lists them as checkboxes and marks a tapped todo as done.
@@ -78,7 +79,7 @@ Career and Startup activities.
 Gym attendance.
 Weekly, monthly and yearly analytics.
 Published monthly PDF reports.
-Journey YouTube, Substack, and uploaded image timeline.
+Journey YouTube, Substack, uploaded image, and note timeline.
 4.3 Reporting Agent
 A monthly reporting agent:
 Runs on the last calendar day of each month.
@@ -105,18 +106,21 @@ The owner marks tasks with checkboxes and taps a button when the morning routine
 The routine stores a start time and end time.
 The Morning Routine card and pill hide for that day only after all 3 checks are complete and the owner taps Morning routine over.
 The public website shows only the time spent and total_done/total_tasks.
-Home Workout
-Logging a home workout means it was done.
-A date with no home workout logs is missed.
+Secondary Workout
+The card title is Secondary Workout.
+Logging a secondary workout means it was done.
+A date with no secondary workout logs is missed.
 A description is required.
-Allow more than one home workout on the same date.
-Keep home workouts separate from gym attendance.
+Allow more than one secondary workout on the same date.
+Keep secondary workouts separate from gym attendance.
 Upskill Everyday
-Upskill is logged like home workout.
+The Upskill everyday card and pill are currently hidden in the mobile app.
+The public website currently hides the Upskill card.
+Upskill APIs and stored records remain available.
+Upskill is logged like secondary workout.
 A description is required.
 Allow more than one upskill log on the same date.
 Upskill does not track start time or end time.
-The public website shows the logged descriptions.
 Journey
 The Journey pill is hidden from the All dashboard view.
 The Timeline pill uses a distinct purple background that follows the dark theme.
@@ -126,7 +130,10 @@ Tapping a YouTube or Substack item on the Timeline card opens that link.
 Tapping an uploaded image does nothing.
 The owner can also upload an image with a title from the Timeline card.
 Image uploads are compressed before they are saved.
-The public website shows a separate Timeline page with a small thumbnail and title.
+The Timeline card also has a Notes pill. Tapping it opens a modal where the owner can write a note.
+Saved notes appear on the Timeline in the app and on the public website.
+If a note is long, the website shows a Show more button to expand the content.
+The public website shows a separate Timeline page with a small thumbnail and title for links and images.
 Items appear in the order they were added, with the most recent at the top.
 The website does not show the date or time an item was added.
 Mental Evolution

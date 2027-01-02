@@ -4,7 +4,7 @@ import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase';
 
 const VIDEO_COLUMNS =
-  'id, user_id, youtube_url, video_id, title, thumbnail_url, source, storage_path, created_at';
+  'id, user_id, youtube_url, video_id, title, thumbnail_url, source, storage_path, body, created_at';
 const TIMELINE_IMAGE_BUCKET = 'timeline-images';
 const TIMELINE_IMAGE_MAX_EDGE = 1600;
 const TIMELINE_IMAGE_QUALITY = 0.82;
@@ -172,8 +172,9 @@ type JourneyVideoInsert = {
   video_id: string;
   title: string;
   thumbnail_url: string;
-  source: 'youtube' | 'substack' | 'image';
+  source: 'youtube' | 'substack' | 'image' | 'note';
   storage_path?: string | null;
+  body?: string | null;
 };
 
 export function timelineImageUrl(storagePath: string): string {
@@ -291,6 +292,41 @@ export async function saveJourneyImage(input: {
   if (error || !data) {
     await supabase.storage.from(TIMELINE_IMAGE_BUCKET).remove([storagePath]);
     throw error ?? new Error('Could not save the image.');
+  }
+
+  return data;
+}
+
+export async function saveJourneyNote(input: {
+  userId: string;
+  body: string;
+}): Promise<JourneyVideo> {
+  const body = input.body.trim();
+  if (!body) {
+    throw new Error('Enter a note.');
+  }
+  if (body.length > 4000) {
+    throw new Error('Note must be 4000 characters or fewer.');
+  }
+
+  const noteId = `${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+  const title = body.length > 300 ? `${body.slice(0, 297).trimEnd()}...` : body;
+  const { data, error } = await supabase
+    .from('journey_videos')
+    .insert({
+      user_id: input.userId,
+      youtube_url: `https://lifeos.app/notes/${noteId}`,
+      video_id: noteId.slice(0, 200),
+      title,
+      thumbnail_url: 'note',
+      source: 'note',
+      body,
+    } satisfies JourneyVideoInsert)
+    .select(VIDEO_COLUMNS)
+    .single();
+
+  if (error || !data) {
+    throw error ?? new Error('Could not save the note.');
   }
 
   return data;

@@ -36,8 +36,8 @@ export function SectionJump({
   showMorningRoutine = true,
 }: SectionJumpProps) {
   const sections = DASHBOARD_SECTIONS.filter((section) => {
-    if (section.id === 'gym') {
-      return !isSaturday;
+    if (section.id === 'upskill') {
+      return false;
     }
     if (section.id === 'mass') {
       return isSaturday;

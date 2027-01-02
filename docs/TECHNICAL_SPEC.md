@@ -88,8 +88,8 @@ Application Modules
 Dashboard.
 Sleep.
 Morning routine.
-Home workout.
-Upskill everyday.
+Secondary Workout.
+Upskill everyday, currently hidden.
 Journey.
 Activities.
 Gym.
@@ -252,7 +252,8 @@ created_at
 updated_at
 Checklist titles stay on the owner app. Public daily summaries expose only duration and task counts.
 The tea checklist title is Drink warm tea.
-On Saturday the mobile dashboard shows a highlighted attend mass at 6pm section above Sleep and hides the Gym card.
+On Saturday the mobile dashboard shows a highlighted attend mass at 6pm section above Sleep.
+The Gym card stays visible on Saturday.
 The All pill still shows every other Saturday card.
 6.6 morning_workouts
 Proposed fields:
@@ -263,7 +264,8 @@ completed
 activity_description
 created_at
 updated_at
-More than one home workout may share the same `activity_date`.
+The card title is Secondary Workout.
+More than one secondary workout may share the same `activity_date`.
 A saved row means the workout was done.
 A date with no rows is missed.
 6.6.1 upskill_sessions
@@ -293,6 +295,7 @@ updated_at
 More than one log may share the same `log_date`.
 A description is required.
 Public daily summaries expose the logged descriptions.
+The Upskill card is currently hidden in the app and on the public website.
 6.6.4 mental_evolution_days and mental_evolution_tasks
 Owner-only daily checklist tables.
 Public website roles have no read access.
@@ -308,13 +311,16 @@ title
 thumbnail_url
 source
 storage_path
+body
 created_at
 updated_at
-`source` is `youtube`, `substack`, or `image`.
+`source` is `youtube`, `substack`, `image`, or `note`.
 `youtube_url` stores the public link for YouTube and Substack, and the public image URL for uploads.
 `storage_path` is set for uploaded images.
+`body` stores the note text when `source` is `note`.
 `created_at` is used only to order the public timeline.
-The public Timeline page shows title and a small thumbnail.
+The public Timeline page shows title and a small thumbnail for links and images.
+Notes show the note text, with Show more when the content is long.
 Uploaded images are stored in the public `timeline-images` bucket.
 6.6.6 card_todos
 Owner-only daily todos for each dashboard card.

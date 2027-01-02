@@ -92,13 +92,13 @@ Morning Routine.
 
 Breaks.
 
-Home workout.
+Secondary Workout.
 
 Startup activities.
 
 Career development.
 
-Upskill everyday.
+Upskill everyday, currently hidden.
 
 Gym progress.
 
@@ -128,8 +128,8 @@ After that day's afternoon milestone it counts down to 9:30pm.
 From 9:30pm it counts down to 4:00am.
 At 4:00am the cycle returns to that day's afternoon milestone.
 On Saturday the dashboard shows a highlighted Attend mass at 6pm section above Sleep.
+The Gym card stays visible on Saturday.
 The All pill still shows every other Saturday card.
-On Saturday the Gym card is hidden.
 
 5.2 Sleep Tracking
 
@@ -178,23 +178,26 @@ The Morning Routine card hides for that day only after all 3 checks are complete
 The public website shows only the time spent and total_done/total_tasks.
 The website does not show the checklist items.
 
-5.3 Home Workout
+5.3 Secondary Workout
 
-Logging a home workout means it was done.
-A date with no home workout logs is missed.
+The card title is Secondary Workout.
+Logging a secondary workout means it was done.
+A date with no secondary workout logs is missed.
 A description is required.
 
-More than one home workout may be recorded on the same date.
+More than one secondary workout may be recorded on the same date.
 
-Home workouts are independent of gym attendance.
+Secondary workouts are independent of gym attendance.
 
 5.3.1 Upskill Everyday
 
-Upskill is logged like home workout.
+The Upskill everyday card and pill are currently hidden in the mobile app.
+The public website currently hides the Upskill card.
+Upskill APIs and stored records remain available.
+Upskill is logged like secondary workout.
 A description is required.
 More than one upskill log may be recorded on the same date.
 Upskill does not track start time or end time.
-The public website shows the logged descriptions.
 
 5.3.2 Mental Evolution
 
@@ -218,7 +221,10 @@ Tapping an uploaded image does nothing.
 The owner can also upload an image with a title from the Timeline card.
 Save stays unavailable until both the title and image are present.
 Uploaded images are compressed before they are stored.
-Each saved item stores the title and thumbnail.
+The Timeline card also has a Notes pill. Tapping it opens a modal where the owner can write a note.
+Saved notes appear on the Timeline in the app and on the public website.
+If a note is long, the website shows a Show more button to expand the content.
+Each saved link or image stores the title and thumbnail.
 
 5.4 Career and Startup Activities
 
@@ -340,8 +346,7 @@ Sleep duration.
 Morning routine duration and total_done/total_tasks.
 Gym attendance.
 Related progress photo, if available.
-Home workout status.
-Upskill logs.
+Secondary Workout status.
 All Startup activities.
 All Career activities.
 Activity descriptions and durations.

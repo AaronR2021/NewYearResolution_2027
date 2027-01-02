@@ -82,10 +82,10 @@ Mobile Application
 
 Sleep tracking.
 Morning routine tracking.
-Home workout tracking.
+Secondary Workout tracking.
 Career activity tracking.
-Upskill everyday tracking.
-Journey YouTube and Substack links.
+Upskill everyday tracking, currently hidden.
+Journey YouTube, Substack, image, and note timeline.
 Startup activity tracking.
 Startup time tracking.
 Gym attendance.

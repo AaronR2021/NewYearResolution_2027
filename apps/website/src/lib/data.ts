@@ -151,7 +151,8 @@ export type JourneyVideo = {
   youtube_url: string;
   title: string;
   thumbnail_url: string;
-  source: "youtube" | "substack" | "image";
+  source: "youtube" | "substack" | "image" | "note";
+  body: string | null;
 };
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
@@ -287,7 +288,7 @@ export async function listProgressPhotos(): Promise<ProgressPhoto[]> {
 export async function listJourneyVideos(): Promise<JourneyVideo[]> {
   const { data, error } = await supabase
     .from("journey_videos")
-    .select("id, youtube_url, title, thumbnail_url, source")
+    .select("id, youtube_url, title, thumbnail_url, source, body")
     .order("created_at", { ascending: false });
 
   if (error) {

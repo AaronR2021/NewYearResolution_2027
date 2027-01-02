@@ -21,7 +21,6 @@ import { getMorningRoutine, isMorningRoutineDone } from '@/lib/morning-routine';
 import { SectionJump, type DashboardSectionId } from '@/components/dashboard/section-jump';
 import { CardTodosProvider } from '@/providers/card-todos-provider';
 import { SleepSection } from '@/components/dashboard/sleep-section';
-import { UpskillSection } from '@/components/dashboard/upskill-section';
 import { WorkoutSection } from '@/components/dashboard/workout-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -105,7 +104,7 @@ export default function HomeScreen() {
   }, [routineRefreshKey, today, userId]);
 
   const visibleFilter =
-    (isSaturday && sectionFilter === 'gym') ||
+    sectionFilter === 'upskill' ||
     (!isSaturday && sectionFilter === 'mass') ||
     (!showMentalEvolution && sectionFilter === 'mental') ||
     (!showMorningRoutine && sectionFilter === 'routine')
@@ -118,7 +117,7 @@ export default function HomeScreen() {
     if (section === 'routine') {
       return showMorningRoutine && (visibleFilter === 'all' || visibleFilter === 'routine');
     }
-    if (section === 'gym' && isSaturday) {
+    if (section === 'upskill') {
       return false;
     }
     if (section === 'mass') {
@@ -209,9 +208,6 @@ export default function HomeScreen() {
               />
             ) : null}
             {showSection('workout') ? <WorkoutSection userId={userId} activityDate={today} /> : null}
-            {showSection('upskill') ? (
-              <UpskillSection userId={userId} activityDate={today} />
-            ) : null}
             {showSection('career') ? (
               <ActivitySection userId={userId} workstream="career" activityDate={today} timeZone={timeZone} />
             ) : null}

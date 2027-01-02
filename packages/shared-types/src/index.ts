@@ -76,8 +76,9 @@ export type JourneyVideo = {
   video_id: string;
   title: string;
   thumbnail_url: string;
-  source: 'youtube' | 'substack' | 'image';
+  source: 'youtube' | 'substack' | 'image' | 'note';
   storage_path: string | null;
+  body: string | null;
   created_at: string;
 };
 

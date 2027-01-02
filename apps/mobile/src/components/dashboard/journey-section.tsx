@@ -23,6 +23,7 @@ import {
   deleteJourneyVideo,
   listJourneyVideos,
   saveJourneyImage,
+  saveJourneyNote,
   saveJourneyVideo,
 } from '@/lib/journey-videos';
 
@@ -43,6 +44,10 @@ export function JourneySection({ userId }: JourneySectionProps) {
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [noteBody, setNoteBody] = useState('');
+  const [noteError, setNoteError] = useState<string | null>(null);
+  const [expandedNoteIds, setExpandedNoteIds] = useState<string[]>([]);
   const [imageTitle, setImageTitle] = useState('');
   const [pickedImage, setPickedImage] = useState<PickedImage | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -97,7 +102,7 @@ export function JourneySection({ userId }: JourneySectionProps) {
   };
 
   const openTimelineItem = async (video: JourneyVideo) => {
-    if (video.source === 'image') {
+    if (video.source === 'image' || video.source === 'note') {
       return;
     }
 
@@ -116,7 +121,9 @@ export function JourneySection({ userId }: JourneySectionProps) {
     try {
       await deleteJourneyVideo(userId, video.id, video.storage_path);
       await refresh();
-      setSavedMessage(video.source === 'image' ? 'Image removed.' : 'Link removed.');
+      setSavedMessage(
+        video.source === 'image' ? 'Image removed.' : video.source === 'note' ? 'Note removed.' : 'Link removed.',
+      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not remove the item.');
     } finally {
@@ -186,13 +193,48 @@ export function JourneySection({ userId }: JourneySectionProps) {
     }
   };
 
+  const closeNotes = () => {
+    if (isSaving) {
+      return;
+    }
+    setNotesOpen(false);
+    setNoteBody('');
+    setNoteError(null);
+  };
+
+  const saveNote = async () => {
+    if (!noteBody.trim()) {
+      return;
+    }
+
+    setIsSaving(true);
+    setNoteError(null);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      await saveJourneyNote({
+        userId,
+        body: noteBody,
+      });
+      await refresh();
+      setSavedMessage('Note saved.');
+      setNotesOpen(false);
+      setNoteBody('');
+    } catch (caught) {
+      setNoteError(caught instanceof Error ? caught.message : 'Could not save the note.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const canSaveImage = Boolean(imageTitle.trim() && pickedImage) && !isSaving;
+  const canSaveNote = Boolean(noteBody.trim()) && !isSaving;
 
   return (
     <SectionCard
       cardId="journey"
       title="Timeline"
-      subtitle="Add a YouTube or Substack link, or upload an image."
+      subtitle="Add a YouTube or Substack link, upload an image, or write a note."
       icon={<AppIcons.Learning size={22} color={colors.primaryLight} />}
       image={photos.career}>
       <View style={styles.saveRow}>
@@ -213,26 +255,64 @@ export function JourneySection({ userId }: JourneySectionProps) {
           onPress={() => void persist()}
         />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Upload timeline image"
-        disabled={isSaving}
-        onPress={() => {
-          setUploadError(null);
-          setUploadOpen(true);
-        }}
-        style={[styles.uploadButton, isSaving && styles.disabled]}>
-        <AppIcons.ProgressPhoto size={16} color={colors.primaryLight} />
-        <ThemedText type="smallBold">Upload image</ThemedText>
-      </Pressable>
+      <View style={styles.actionRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Upload timeline image"
+          disabled={isSaving}
+          onPress={() => {
+            setUploadError(null);
+            setUploadOpen(true);
+          }}
+          style={[styles.actionPill, isSaving && styles.disabled]}>
+          <AppIcons.ProgressPhoto size={16} color={colors.primaryLight} />
+          <ThemedText type="smallBold">Upload image</ThemedText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add timeline note"
+          disabled={isSaving}
+          onPress={() => {
+            setNoteError(null);
+            setNotesOpen(true);
+          }}
+          style={[styles.actionPill, isSaving && styles.disabled]}>
+          <ThemedText type="smallBold">Notes</ThemedText>
+        </Pressable>
+      </View>
       {videos.length === 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
           No items saved yet.
         </ThemedText>
       ) : (
         videos.map((video) => {
-          const canOpen = video.source !== 'image';
-          const itemBody = (
+          const isNote = video.source === 'note';
+          const canOpen = video.source !== 'image' && !isNote;
+          const noteText = video.body?.trim() || video.title;
+          const noteExpanded = expandedNoteIds.includes(video.id);
+          const noteLong = noteText.length > 180;
+          const itemBody = isNote ? (
+            <View style={styles.noteBody}>
+              <ThemedText type="smallBold">Note</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {noteLong && !noteExpanded ? `${noteText.slice(0, 180).trimEnd()}...` : noteText}
+              </ThemedText>
+              {noteLong ? (
+                <Pressable
+                  onPress={() =>
+                    setExpandedNoteIds((current) =>
+                      current.includes(video.id)
+                        ? current.filter((id) => id !== video.id)
+                        : [...current, video.id],
+                    )
+                  }>
+                  <ThemedText type="small" themeColor="lavender">
+                    {noteExpanded ? 'Show less' : 'Show more'}
+                  </ThemedText>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : (
             <>
               <Image source={{ uri: video.thumbnail_url }} style={styles.thumbnail} contentFit="cover" />
               <ThemedText type="smallBold" style={styles.videoTitle}>
@@ -242,7 +322,7 @@ export function JourneySection({ userId }: JourneySectionProps) {
           );
 
           return (
-            <View key={video.id} style={styles.videoRow}>
+            <View key={video.id} style={[styles.videoRow, isNote && styles.noteRow]}>
               {canOpen ? (
                 <Pressable
                   accessibilityRole="link"
@@ -274,6 +354,44 @@ export function JourneySection({ userId }: JourneySectionProps) {
           {error}
         </ThemedText>
       ) : null}
+
+      <Modal visible={notesOpen} transparent animationType="fade" onRequestClose={closeNotes}>
+        <KeyboardAvoidingView
+          style={styles.modalRoot}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <Pressable style={styles.backdrop} onPress={closeNotes} />
+          <View style={styles.sheet}>
+            <ThemedText type="smallBold">Notes</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Write a note for the timeline. Save stays unavailable until there is text.
+            </ThemedText>
+            <TextInput
+              value={noteBody}
+              onChangeText={setNoteBody}
+              placeholder="Write a note"
+              placeholderTextColor={colors.textMuted}
+              editable={!isSaving}
+              multiline
+              textAlignVertical="top"
+              style={[styles.input, styles.noteInput]}
+            />
+            {noteError ? (
+              <ThemedText type="small" themeColor="lavender">
+                {noteError}
+              </ThemedText>
+            ) : null}
+            <SubmitButton
+              label="Save"
+              saving={isSaving}
+              disabled={!canSaveNote}
+              onPress={() => void saveNote()}
+            />
+            <Pressable onPress={closeNotes} style={styles.closeButton}>
+              <ThemedText type="smallBold">Close</ThemedText>
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       <Modal visible={uploadOpen} transparent animationType="fade" onRequestClose={closeUpload}>
         <KeyboardAvoidingView
@@ -345,16 +463,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     fontSize: 16,
   },
-  uploadButton: {
-    alignSelf: 'flex-start',
+  actionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  actionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     backgroundColor: colors.surfaceElevated,
   },
   videoRow: {
@@ -383,6 +505,17 @@ const styles = StyleSheet.create({
   videoTitle: {
     flex: 1,
     minWidth: 0,
+  },
+  noteRow: {
+    alignItems: 'flex-start',
+  },
+  noteBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: spacing.xs,
+  },
+  noteInput: {
+    minHeight: 140,
   },
   modalRoot: {
     flex: 1,

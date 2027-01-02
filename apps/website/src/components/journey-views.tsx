@@ -107,7 +107,7 @@ export function DailyView({
         </Card>
 
         <Card>
-          <CardTitle icon={assets.icons.morningWorkout}>Home workout</CardTitle>
+          <CardTitle icon={assets.icons.morningWorkout}>Secondary Workout</CardTitle>
           <div className="mt-4">
             <StatusChip
               status={
@@ -171,20 +171,6 @@ export function DailyView({
         activities={career}
         timezone={summary.timezone}
       />
-      <Card>
-        <CardTitle icon={assets.icons.mind}>Upskill</CardTitle>
-        {summary.upskill?.status === "recorded" && summary.upskill.sessions && summary.upskill.sessions.length > 0 ? (
-          <div className="mt-4 flex flex-col gap-3">
-            {summary.upskill.sessions.map((session) => (
-              <p key={session.id} className="text-sm text-muted">
-                {session.description.trim() || "Logged"}
-              </p>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-4 text-3xl font-semibold tracking-tight">Not recorded</p>
-        )}
-      </Card>
       <ActivityList
         title="Startup"
         icon={assets.icons.activitiesStartup}
