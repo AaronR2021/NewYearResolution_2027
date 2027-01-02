@@ -104,6 +104,10 @@ export type DailySummary = {
   career_minutes: number;
   startup_minutes: number;
   combined_minutes: number;
+  side_quests?: {
+    id: string;
+    title: string;
+  }[];
   activities: {
     id: string;
     workstream: string;

@@ -109,6 +109,16 @@ export type CardTodo = {
   created_at: string;
 };
 
+export type SideQuest = {
+  id: string;
+  user_id: string;
+  title: string;
+  due_date: string | null;
+  completed: boolean;
+  completed_at: string | null;
+  created_at: string;
+};
+
 export type MorningWorkout = {
   id: string;
   user_id: string;

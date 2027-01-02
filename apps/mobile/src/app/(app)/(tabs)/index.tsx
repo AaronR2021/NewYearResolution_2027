@@ -19,6 +19,7 @@ import { MentalEvolutionSection } from '@/components/dashboard/mental-evolution-
 import { MorningRoutineSection } from '@/components/dashboard/morning-routine-section';
 import { getMorningRoutine, isMorningRoutineDone } from '@/lib/morning-routine';
 import { SectionJump, type DashboardSectionId } from '@/components/dashboard/section-jump';
+import { SideQuestFab } from '@/components/dashboard/side-quest-fab';
 import { CardTodosProvider } from '@/providers/card-todos-provider';
 import { SleepSection } from '@/components/dashboard/sleep-section';
 import { WorkoutSection } from '@/components/dashboard/workout-section';
@@ -222,6 +223,7 @@ export default function HomeScreen() {
               <MentalEvolutionSection userId={userId} activityDate={today} />
             ) : null}
             </ScrollView>
+            <SideQuestFab userId={userId} today={today} timeZone={timeZone} />
           </CardTodosProvider>
         </KeyboardAvoidingView>
       </SafeAreaView>

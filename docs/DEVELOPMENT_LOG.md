@@ -99,3 +99,7 @@
 - The Home workout card is now titled Secondary Workout.
 - The Upskill everyday card is hidden in the app and on the public website. Upskill APIs remain available.
 - Timeline has a Notes pill. Notes save from a modal and appear on the app and website Timeline. Long website notes can expand with Show more.
+- The main page has a floating plus button for Side Quests. Quests can be added, dated, completed, or deleted. Pending is the default view, and a quest due today has a red border.
+- The Side Quest sheet uses compact date chips, a complete circle, Delete, and a scrollable list.
+- Side Quests now open as a tall sheet with compact quest rows and extra list padding so the last quest can scroll fully above the system bar.
+- Completed side quests appear on My Journey in a daily Side Quests card for the day they were completed. Pending quests stay private.

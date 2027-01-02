@@ -78,6 +78,7 @@ export function DailyView({
 }) {
   const career = summary.activities.filter((activity) => activity.workstream === "career");
   const startup = summary.activities.filter((activity) => activity.workstream === "startup");
+  const sideQuests = summary.side_quests ?? [];
   const sleepComplete = Boolean(summary.sleep.complete);
 
   return (
@@ -141,6 +142,24 @@ export function DailyView({
           ) : null}
         </Card>
       </section>
+
+      {sideQuests.length > 0 ? (
+        <Card className="border-accent-soft/60 bg-surface-selected">
+          <CardTitle icon={assets.icons.completed}>Side Quests</CardTitle>
+          <p className="mt-2 text-sm text-muted">Completed on this day.</p>
+          <ul className="mt-4 flex flex-col gap-3">
+            {sideQuests.map((quest) => (
+              <li
+                key={quest.id}
+                className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+              >
+                <AssetIcon src={assets.icons.completed} size={18} className="mt-0.5" />
+                <p className="font-medium">{quest.title}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       {photo ? (
         <Card className="overflow-hidden p-0">

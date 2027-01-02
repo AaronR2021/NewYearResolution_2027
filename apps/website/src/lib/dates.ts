@@ -62,6 +62,7 @@ export function hasDailyRecord(day: {
   startup_time?: { status: string };
   gym: { status: string };
   activities: unknown[];
+  side_quests?: unknown[];
 }): boolean {
   return (
     day.sleep.status !== "not_recorded" ||
@@ -71,7 +72,8 @@ export function hasDailyRecord(day: {
     (day.upskill?.status !== undefined && day.upskill.status !== "not_recorded") ||
     day.startup_time?.status === "recorded" ||
     day.gym.status !== "not_recorded" ||
-    day.activities.length > 0
+    day.activities.length > 0 ||
+    (day.side_quests?.length ?? 0) > 0
   );
 }
 

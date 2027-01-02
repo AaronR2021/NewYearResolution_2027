@@ -68,6 +68,12 @@ The All pill still shows every other Saturday card.
 Each dashboard card has plus and eye buttons for that day's todos.
 Plus adds todos and lists them with Delete. Eye lists them as checkboxes and marks a tapped todo as done.
 The eye border is yellow while any todo is pending and green when every todo is done.
+The main page has a floating plus button that opens Side Quests.
+The owner can add a side quest, assign a due date, complete it, or delete it.
+Pending, Done, and All views are available, and Pending is the default.
+A side quest due today has a red border.
+Pending side quests stay on the owner app.
+Completed side quests appear on My Journey in a daily card for the day they were completed.
 
 4.2 Public Website
 The website is completely public.
@@ -76,6 +82,7 @@ It displays:
 Daily activity history.
 Sleep history.
 Career and Startup activities.
+Completed side quests for that day.
 Gym attendance.
 Weekly, monthly and yearly analytics.
 Published monthly PDF reports.

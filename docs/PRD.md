@@ -117,6 +117,12 @@ If the card has no todos, the eye button has no status border.
 If any todo is still pending, the eye button has a yellow border.
 If every todo is done, the eye button has a green border.
 Card todos stay on the owner app and are not shown on the public website.
+The main page has a floating plus button that opens Side Quests.
+The owner can add a side quest, assign the date it should be done, complete it, or delete it.
+Pending, Done, and All views are available, and Pending is the default.
+A side quest due today has a red border.
+Pending side quests stay on the owner app.
+Completed side quests appear on the public website.
 The main page heading shows "X days left" until the next milestone.
 The first milestone is 30 March 2027.
 After that date, milestones continue every 90 days and end on 1 January 2028.
@@ -347,6 +353,7 @@ Morning routine duration and total_done/total_tasks.
 Gym attendance.
 Related progress photo, if available.
 Secondary Workout status.
+Completed side quests for that day.
 All Startup activities.
 All Career activities.
 Activity descriptions and durations.

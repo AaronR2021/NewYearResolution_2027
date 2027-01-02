@@ -336,6 +336,22 @@ completed_at
 created_at
 updated_at
 `card_id` is one of mass, sleep, routine, startup, workout, upskill, career, journey, break, gym, or mental.
+6.6.7 side_quests
+Owner-managed side quests for the mobile dashboard.
+Public website roles can read completed quests only.
+Pending quests stay private to the owner.
+Fields:
+id
+user_id
+title
+due_date
+completed
+completed_at
+created_at
+updated_at
+`due_date` is the date the quest should be done.
+A completed quest is attributed to the local date of `completed_at`.
+My Journey daily view lists the titles completed on that date.
 6.7 habits
 Proposed fields:
 id

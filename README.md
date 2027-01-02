@@ -92,11 +92,13 @@ Gym attendance.
 Progress photo uploads.
 Monthly report review and approval.
 Daily todos on each dashboard card.
+Side Quests on the main page.
 
 Public Website
 
 Personal introduction.
 Daily journey.
+Completed side quests for each day.
 Timeline of YouTube and Substack links.
 Weekly overview.
 Monthly overview.
